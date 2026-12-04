@@ -27,6 +27,8 @@ const Reproductor = (() => {
   let pausa = null;          // {cual, pos, fin} mientras está en pausa
   let avisos = [];           // marcas en el reloj de audio que avisan al programa
   let A = null, B = null;
+  let gesto = null;          // En pareja: avisa de lo que se hace en ESTE móvil (pausa, seguir, volver)
+  let reanudando = null;     // segundo de la pausa mientras el reloj de audio vuelve a arrancar (al pulsar Seguir)
 
   // ---------- Descarga (queda guardada en el móvil por el service worker) ----------
   async function descargar(urls, progreso) {
@@ -64,6 +66,18 @@ const Reproductor = (() => {
     if (cual === "voz") vozNivel.gain.setTargetAtTime(valor, ctx.currentTime, 0.05);
     else capas?.nivel(cual, valor);
   }
+
+  // En pareja: el móvil empieza solo al acabar la cuenta atrás (sin toque). Con este toque previo
+  // ("Empezar" / "Estoy listo") el navegador ya permite sonar después. No suena nada: voz y ambiente a cero.
+  function desbloquear() {
+    if (!ctx) return;
+    aCero(vozG.gain); aCero(ambG.gain);
+    ctx.resume().catch(() => {});
+    if (B) B.principal.play().then(() => { if (estado === "parado") B.principal.pause(); }).catch(() => {});
+    if (A) A.vivo.play().then(() => { if (estado === "parado") A.vivo.pause(); }).catch(() => {});
+  }
+  // En pareja: velocidad casi imperceptible (1 ± 0,005) para alinearse con la otra persona. Solo en la pista continua.
+  function ritmo(r) { if (B) { B.principal.preservesPitch = true; B.principal.playbackRate = r; } }
 
   // ---------- Curvas de volumen (siempre continuas: sin saltos = sin chasquidos) ----------
   function curva(param, desde, hasta, t, dur) {
@@ -253,18 +267,20 @@ const Reproductor = (() => {
   const posEnTramo = (tr) => tr.p + Math.max(0, ctx.currentTime - tr.T);
 
   // ---------- Controles ----------
-  function empezar(onFin, onCambio) {
+  // retraso (En pareja): segundos hasta el instante común de inicio. Se programa en el reloj de audio,
+  // que no se frena aunque la pantalla se apague durante la cuenta atrás.
+  function empezar(onFin, onCambio, retraso = 0) {
     alTerminar = onFin || (() => {}); alCambiar = onCambio || (() => {});
     estado = "sonando";
     ctx.resume();
     if (A) A.vivo.play().catch(() => {});
-    const ahora = ctx.currentTime, T = ahora + 0.3;
+    const ahora = ctx.currentTime, T = ahora + Math.max(0.3, retraso);
     c0 = T;
     vozG.gain.setValueAtTime(1, ahora);
-    aCero(ambG.gain); curva(ambG.gain, 0, 1, ahora + 0.01, SUBIDA_AMBIENTE);
+    aCero(ambG.gain); curva(ambG.gain, 0, 1, Math.max(ahora + 0.01, T - 0.3), SUBIDA_AMBIENTE);
     capas?.empezar(T);   // el oleaje empieza con el círculo: la ola sube al tomar aire
-    programarTramo("plan", 0, T, { yaMismo: tec === "b" });
-    Medida.inicio(tec === "b" ? 0 : -0.3);
+    programarTramo("plan", 0, T, { yaMismo: tec === "b" && retraso <= 0 });
+    Medida.inicio(tec === "b" && retraso <= 0 ? 0 : -(T - ahora));
     sesionMedia(); actualizarSesionMedia();
   }
 
@@ -272,6 +288,7 @@ const Reproductor = (() => {
   function posicion() {
     if (!ctx || !plan) return 0;
     if (estado === "pausa") return pausa.cual === "plan" ? pausa.pos : posGuardada;
+    if (reanudando != null) return reanudando;
     const tr = tramoActual();
     if (!tr) return posGuardada;
     if (tr.cual === "vb") return posGuardada;
@@ -295,8 +312,9 @@ const Reproductor = (() => {
   }
 
   // Pausa: todo baja en 1 s con curva suave y después se detiene.
-  function pausar() {
+  function pausar({ remoto = false } = {}) {
     if (estado !== "sonando") return;
+    ritmo(1);
     const tr = tramoActual(), ahora = ctx.currentTime;
     pausa = { cual: tr?.cual || "plan", pos: tr ? posEnTramo(tr) : posGuardada, fin: ahora + BAJADA + MARGEN + 0.05 };
     if (tec === "b" && tr?.cual === "plan" && !B.principal.paused) pausa.pos = B.principal.currentTime;
@@ -306,6 +324,7 @@ const Reproductor = (() => {
     fundirDesdeAhora(vozG.gain, 0, ahora, BAJADA);
     fundirDesdeAhora(ambG.gain, 0, ahora, BAJADA);
     cortarEn(ahora + BAJADA + MARGEN);
+    if (!remoto) gesto?.("pausa", { pos: +pausa.pos.toFixed(3) });
     const esta = pausa;
     enReloj(pausa.fin, () => {
       if (pausa !== esta || estado !== "pausa") return;
@@ -318,11 +337,15 @@ const Reproductor = (() => {
 
   // Seguir: primero sube el ambiente (3 s); la voz entra después, subiendo en 2 s,
   // desde el principio de la frase que sonaba.
-  async function seguir({ aVolver = false } = {}) {
+  // remoto: lo pidió la otra persona (En pareja) y p es el segundo desde el que sigue ella, para seguir juntos.
+  async function seguir({ aVolver = false, remoto = false, p: pPareja = null } = {}) {
     if (estado !== "pausa") return;
+    ritmo(1);
     const p0 = pausa; pausa = null;
     estado = "sonando";
-    if (ctx.state !== "running") await ctx.resume();
+    reanudando = p0.cual === "plan" ? p0.pos : null;
+    if (ctx.state !== "running") await ctx.resume().finally(() => { reanudando = null; });
+    reanudando = null;
     if (A) A.vivo.play().catch(() => {});
     const ahora = ctx.currentTime;
     const t0 = p0.fin ? Math.max(ahora, p0.fin) : ahora;     // si la bajada no había terminado, se espera a que acabe
@@ -336,7 +359,9 @@ const Reproductor = (() => {
     } else if (aVolver) {
       if (p0.cual === "plan") posGuardada = rebobinar(plan, p0.pos);
       cual = "vb"; p = 0;
-    } else p = rebobinar(cual === "plan" ? plan : vb, p0.pos);
+    } else if (pPareja != null && cual === "plan") p = pPareja;
+    else p = rebobinar(cual === "plan" ? plan : vb, p0.pos);
+    if (!remoto && !aVolver) gesto?.("seguir", { p: cual === "plan" ? +p.toFixed(3) : null });
     let T = t0 + ESPERA_VOZ;
     if (cual === "plan") {
       fijarAjuste();
@@ -354,9 +379,11 @@ const Reproductor = (() => {
 
   // "Volver al cuerpo": la voz baja en 1 s, suenan 40 s de anclaje (entrando suave) y la sesión
   // vuelve, también subiendo, desde el principio de la frase que sonaba. El ambiente no se toca.
-  function volverAlCuerpo() {
+  function volverAlCuerpo({ remoto = false } = {}) {
     if ((estado !== "sonando" && estado !== "pausa") || enVolver()) return;
-    if (estado === "pausa") { seguir({ aVolver: true }); return; }
+    if (!remoto) gesto?.("volver", {});
+    ritmo(1);
+    if (estado === "pausa") { seguir({ aVolver: true, remoto: true }); return; }
     if (plan.saltoVolver != null) { saltar(plan.saltoVolver); return; }
     const tr = tramoActual(), ahora = ctx.currentTime;
     const pos = tr ? (tr.cual === "plan" ? posicion() : posGuardada) : posGuardada;
@@ -391,6 +418,7 @@ const Reproductor = (() => {
 
   // Si el móvil cortó el sonido por su cuenta: se trata como una pausa ya terminada.
   function marcarCortado() {
+    ritmo(1);
     const tr = tramoActual();
     pausa = { cual: tr?.cual || "plan", pos: tr?.cual === "plan" && tec === "b" ? B.principal.currentTime : (tr ? posEnTramo(tr) : posGuardada), fin: null };
     estado = "pausa";
@@ -398,6 +426,7 @@ const Reproductor = (() => {
     if (A) { A.fuentes.forEach((s) => { try { s.stop(); } catch {} }); A.fuentes = []; A.vivo.pause(); }
     else { B.principal.pause(); B.volver.pause(); }
     ctx.suspend();
+    gesto?.("pausa", { pos: +pausa.pos.toFixed(3) });   // En pareja: la otra persona también queda en pausa
     actualizarSesionMedia(); alCambiar();
   }
 
@@ -432,7 +461,7 @@ const Reproductor = (() => {
     if (A) { A.fuentes.forEach((s) => { try { s.stop(); } catch {} }); A.vivo.pause(); URL.revokeObjectURL(A.vivo.src); }
     if (B) [B.principal, B.volver].forEach((e) => { e.onpause = e.onended = null; e.pause(); URL.revokeObjectURL(e.src); });
     if (ctx) ctx.close().catch(() => {});
-    A = B = ctx = null; tramos = []; pausa = null; ajuste = null; retomaHasta = 0; estado = "parado";
+    A = B = ctx = null; tramos = []; pausa = null; reanudando = null; ajuste = null; retomaHasta = 0; estado = "parado";
     if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "none";
   }
 
@@ -493,7 +522,7 @@ const Reproductor = (() => {
   })();
 
   return {
-    preparar, nivel, empezar, pausar, seguir: () => seguir(), volverAlCuerpo, recuperar, parar, posicion, relojRespiracion, retomando, enVolver, cortado,
+    preparar, nivel, empezar, pausar, seguir: (o) => seguir(o), volverAlCuerpo, desbloquear, ritmo, alGesto: (fn) => { gesto = fn; }, recuperar, parar, posicion, relojRespiracion, retomando, enVolver, cortado,
     medida: () => (estado === "parado" ? ultimaMedida : Medida.resultado()),
     _interno: () => ({ ctx, vozG, ambG, vozNivel, capas, A, B, tramos }),   // solo para comprobaciones
     get estado() { return estado; }, get total() { return plan ? plan.total : 0; },

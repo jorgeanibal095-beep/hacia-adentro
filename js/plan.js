@@ -28,9 +28,10 @@ const Plan = (() => {
   }
 
   // Frases [carpeta, id] que necesita una sesión, incluidos los clips de "Volver al cuerpo".
-  function necesarias(tipo, modoId, minutos) {
+  function necesarias(tipo, modoId, minutos, enPareja = false) {
     const vb = datos.modos.volver_al_cuerpo.pasos.map(([id]) => ["volver_al_cuerpo", id]);
-    if (tipo === "programa") return [...programa(modoId).orden[String(minutos)].map((id) => [modoId, id]), ...vb];
+    const dos = enPareja ? [["pareja", "pareja_inicio"], ["pareja", "pareja_final"]] : [];
+    if (tipo === "programa") return [...programa(modoId).orden[String(minutos)].map((id) => [modoId, id]), ...dos, ...vb];
     const m = datos.modos[modoId];
     const ids = m.pasos ? m.pasos.map(([id]) => id) : m.fases.flatMap((f) => f.frases);
     return [...ids.map((id) => [modoId, id]), ...vb];
@@ -39,11 +40,11 @@ const Plan = (() => {
 
   // Fija la voz de la sesión que se va a preparar (se llama una vez, antes de crear el plan).
   // Cambiar la voz en Ajustes después no toca esta sesión: vale para la siguiente.
-  async function fijarVoz(tipo, modoId, minutos) {
+  async function fijarVoz(tipo, modoId, minutos, enPareja = false) {
     await cargarDatos();
     const elegida = vozElegida(), candidatas = [...new Set([elegida, ...RESERVAS])];
     const indices = await Promise.all(candidatas.map(leerIndice));
-    const lista = necesarias(tipo, modoId, minutos);
+    const lista = necesarias(tipo, modoId, minutos, enPareja);
     const k = candidatas.findIndex((_, i) => tieneTodo(indices[i], lista));
     if (k < 0) throw new Error("Ninguna voz tiene todos los audios de esta sesión");
     const voz = candidatas[k], indice = {};
@@ -157,11 +158,20 @@ const Plan = (() => {
     return { k, valor: (x) => valor(x, k) };
   }
 
-  async function crearPrograma(progId, minutos) {
+  // En pareja: "pareja_inicio" antes de la primera frase y "pareja_final" tras la última, DENTRO de la misma
+  // duración exacta (los silencios medios se encogen un poco para hacerles sitio).
+  const PAREJA_TRAS = 2;     // s de silencio tras cada frase de pareja (y entre la última frase y "pareja_final")
+  async function crearPrograma(progId, minutos, { enPareja = false } = {}) {
     await cargarDatos();
-    const p = programa(progId), m = String(minutos), ids = p.orden[m], objetivo = minutos * 60;
-    const dur = (id) => datos.indice[progId][id].duracion;
-    const tipos = silencios(p, ids, m);
+    const p = programa(progId), m = String(minutos), objetivo = minutos * 60;
+    const info = (id) => (id.startsWith("pareja_") ? datos.indice.pareja[id] : datos.indice[progId][id]);
+    const dur = (id) => info(id).duracion;
+    let ids = p.orden[m], tipos = silencios(p, ids, m);
+    if (enPareja) {
+      const cierre = tipos[tipos.length - 1];
+      tipos = [{ fijo: PAREJA_TRAS }, ...tipos.slice(0, -1), { fijo: PAREJA_TRAS }, cierre];
+      ids = ["pareja_inicio", ...ids, "pareja_final"];
+    }
     const fijos = tipos.reduce((s, x) => s + (x.fijo || 0), 0);
     const libre = objetivo - ENTRADA - ids.reduce((s, id) => s + dur(id), 0) - fijos;
     const { k, valor } = cuadrar(tipos, p.pausa_media[m], libre);
@@ -173,14 +183,14 @@ const Plan = (() => {
         const fase = ((t % CICLO) + CICLO) % CICLO, espera = ((exhala.has(id) ? RESPIRA.inhala : 0) - fase + CICLO) % CICLO;
         t += espera; deuda += espera;
       }
-      const info = datos.indice[progId][id];
-      items.push({ id, url: url(info.archivo), t, dur: info.duracion, ganancia: 1 });
+      const f = info(id);
+      items.push({ id, url: url(f.archivo), t, dur: f.duracion, ganancia: 1 });
       let sil = valor(tipos[i]);
       if (tipos[i].media || tipos[i].cierre) {
         const pago = Math.min(deuda, Math.max(0, sil - (tipos[i].cierre ? 1 : SILENCIO_MIN)));
         deuda -= pago; sil -= pago;
       }
-      t += info.duracion + sil;
+      t += f.duracion + sil;
     });
     // Momento en que empieza la frase n (o la siguiente que exista en esta versión).
     const inicio = (n) => (items.find((x) => num(x.id) >= n) || { t }).t;

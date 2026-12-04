@@ -96,8 +96,9 @@ const Pantallas = (() => {
           ${opcion("audio", "solo_sonido", "Solo sonido", ult.audio === "solo_sonido")}
           <small class="aviso-opcion">El volumen de cada sonido se cambia durante la sesión.</small></fieldset>
         <fieldset class="opciones"><legend>Forma</legend>
-          ${opcion("forma", "solo", "Solo", true)}
-          ${opcion("forma", "pareja", "En pareja · Próximamente", false, true)}</fieldset>
+          ${opcion("forma", "solo", "Solo", ult.forma !== "pareja")}
+          ${opcion("forma", "pareja", "En pareja", ult.forma === "pareja")}
+          <small class="aviso-opcion">En pareja: los dos móviles a la vez. Uno crea la sala y el otro se une con el código.</small></fieldset>
         <button class="boton-grande" id="empezar-programa" data-programa="${p.id}">Empezar</button>
       </section>`;
   }

@@ -20,7 +20,7 @@ const Sesion = (() => {
 
   function cerrar(destino = "#inicio") {
     cancelAnimationFrame(dibujo); dibujo = null; anim?.quitar(); anim = null;
-    Reproductor.parar(); soltarPantalla();
+    Reproductor.parar(); soltarPantalla(); Pareja.salir();
     capa.hidden = true; capa.innerHTML = ""; document.body.classList.remove("en-sesion"); Tema.aplicar();
     s = null;
     if (location.hash === destino) window.dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = destino;
@@ -43,7 +43,7 @@ const Sesion = (() => {
   function abrirPrograma(progId, minutos, eleccion = {}) {
     const p = programaPorId(progId);
     empezarFlujo({ modo: { id: p.id, nombre: p.nombre }, tipo: "programa", minutos, volverA: `#programa/${p.id}`,
-                   audio: eleccion.audio || "voz_sonido" });
+                   audio: eleccion.audio || "voz_sonido", pareja: eleccion.forma === "pareja" });
   }
 
   function empezarFlujo(datos) {
@@ -58,8 +58,119 @@ const Sesion = (() => {
         <button class="enlace" id="saltar">Saltar</button>
       </div>`, "s-pregunta s-calma");
     capa.querySelector(".cerrar").onclick = () => cerrar(s.volverA);
-    capa.querySelectorAll(".nivel").forEach((b) => b.onclick = () => { s.antes = +b.dataset.nivel; preparar(); });
-    capa.querySelector("#saltar").onclick = () => preparar();
+    const seguir = () => (s.pareja ? sala() : preparar());
+    capa.querySelectorAll(".nivel").forEach((b) => b.onclick = () => { s.antes = +b.dataset.nivel; seguir(); });
+    capa.querySelector("#saltar").onclick = seguir;
+  }
+
+  // ---------- En pareja: crear una sala o unirse con su código ----------
+  const etiquetaPareja = () => `<p class="s-etiqueta">${esc(s.modo.nombre)} · ${s.minutos} min · en pareja</p>`;
+  const punto = () => `<span class="punto" aria-hidden="true"></span>`;
+  function sala() {
+    mostrar(`
+      <button class="cerrar" aria-label="Salir">✕</button>
+      <div class="s-centro">
+        ${etiquetaPareja()}
+        <h1>En pareja</h1>
+        <p>Los dos móviles hacen la misma sesión, a la vez.</p>
+        <button class="boton-grande" id="crear-sala">Crear sala</button>
+        <p class="suave s-o">o</p>
+        <label class="campo s-unirse">¿Tu pareja ya ha creado la sala? Escribe su código
+          <input id="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="Código de 6"></label>
+        <button class="boton-grande" id="unirme">Unirme</button>
+        <p class="suave" id="sala-error" aria-live="polite"></p>
+      </div>`, "s-pregunta s-calma");
+    capa.querySelector(".cerrar").onclick = () => cerrar(s.volverA);
+    capa.querySelector("#crear-sala").onclick = () => { Pareja.crear({ prog: s.modo.id, min: s.minutos }, pintarSala); preparar(); };
+    capa.querySelector("#unirme").onclick = () => {
+      if (!Pareja.unirse(capa.querySelector("#codigo").value, pintarSala)) {
+        capa.querySelector("#sala-error").textContent = "Ese código no es válido: son 6 letras o números.";
+        return;
+      }
+      buscarSala();
+    };
+  }
+
+  // Quien se une hace la sesión que eligió quien creó la sala (mismo programa y duración: mismo plan y frecuencia).
+  function buscarSala() {
+    mostrar(`
+      <button class="cerrar" aria-label="Salir">✕</button>
+      <div class="s-centro">
+        <p class="s-etiqueta">En pareja</p>
+        <h1>Buscando la sala…</h1>
+        <p class="s-codigo">${esc(Pareja.codigo)}</p>
+        <p class="suave" id="sala-estado" aria-live="polite">Conectando…</p>
+      </div>`, "s-pregunta s-calma");
+    capa.querySelector(".cerrar").onclick = () => cerrar(s.volverA);
+    const aviso = setTimeout(() => { const e = capa.querySelector("#sala-estado"); if (e) e.textContent = "Aún no la encuentro. Comprueba el código con tu pareja."; }, 10000);
+    Pareja.alCambio(() => {
+      const otra = Pareja.pareja(), p = otra?.rol === "crea" && programaPorId(otra.prog);
+      if (!p || !s) return;
+      clearTimeout(aviso);
+      s.modo = { id: p.id, nombre: p.nombre }; s.minutos = otra.min; s.volverA = `#programa/${p.id}`;
+      Pareja.alCambio(pintarSala);
+      preparar();
+    });
+  }
+
+  // Punto de presencia (verde = tu pareja está conectada) y, antes de empezar, una línea de estado.
+  function pintarSala() {
+    if (!s?.pareja) return;
+    const con = Pareja.conectada(), otra = Pareja.pareja(), crea = Pareja.rol === "crea";
+    capa.querySelectorAll(".punto").forEach((x) => x.classList.toggle("on", con));
+    const txt = capa.querySelector("#estado-pareja span");
+    if (txt) txt.textContent = !con ? (crea ? "Esperando a tu pareja…" : "Sin conexión con tu pareja")
+      : crea ? (otra?.listo && otra?.reloj ? "Tu pareja está lista" : "Tu pareja está conectada. Esperando a que esté lista…")
+      : (s.listoPareja ? "Esperando a que tu pareja pulse Empezar" : "Conectado con tu pareja");
+    const b = capa.querySelector("#empezar-ya");
+    if (b && crea) b.disabled = !(con && otra?.listo && otra?.reloj);
+  }
+
+  function salaLista() {
+    const crea = Pareja.rol === "crea";
+    mostrar(`
+      <button class="cerrar" aria-label="Salir">✕</button>
+      <div class="s-centro">
+        ${etiquetaPareja()}
+        ${crea ? `<p class="suave s-codigo-tit">Código de la sala</p><p class="s-codigo">${esc(Pareja.codigo)}</p>` : `<h1>Todo listo</h1>`}
+        <p class="s-pareja" id="estado-pareja">${punto()}<span></span></p>
+        ${s.avisoVoz ? `<p class="suave">${esc(s.avisoVoz)}</p>` : ""}
+        ${s.sonido?.binaural?.puntos?.length && s.sonido.audio !== "solo_voz" ? `<p class="aviso-auriculares">Para esta práctica, usa auriculares.</p>` : ""}
+        <p>Busca una postura cómoda.</p>
+        ${crea ? `<button class="boton-grande" id="empezar-ya" disabled>Empezar</button>`
+               : `<button class="boton-grande" id="listo-ya">Estoy listo</button>`}
+      </div>`, "s-pregunta s-calma");
+    capa.querySelector(".cerrar").onclick = () => cerrar(s.volverA);
+    if (crea) {
+      Pareja.marcar({ listo: true });
+      capa.querySelector("#empezar-ya").onclick = () => { Reproductor.desbloquear(); cuentaAtras(Pareja.programarInicio()); };
+    } else {
+      capa.querySelector("#listo-ya").onclick = (e) => {   // este toque permite al móvil sonar al acabar la cuenta atrás
+        Reproductor.desbloquear(); Pareja.marcar({ listo: true }); s.listoPareja = true; e.target.hidden = true; pintarSala();
+      };
+      Pareja.alInicio((at) => { if (s && s.listoPareja && !s.contando) cuentaAtras(at); });
+    }
+    Pareja.alCambio(pintarSala);
+    pintarSala();
+  }
+
+  // Cuenta atrás de 5 s; los dos móviles arrancan en el mismo instante (at, ya en el reloj de este móvil).
+  function cuentaAtras(at) {
+    s.contando = true;
+    mostrar(`
+      <div class="s-centro">
+        ${etiquetaPareja()}
+        <p class="s-cuenta" id="cuenta" aria-live="polite">5</p>
+        <p class="suave">Empezáis a la vez.</p>
+      </div>`, "s-pregunta s-calma");
+    const paso = () => {
+      if (!s) return;
+      const falta = at - Date.now();
+      if (falta <= 2000) { sonar(Math.max(0, falta / 1000)); return; }   // el último tramo lo cuenta el reloj de audio
+      const c = capa.querySelector("#cuenta"); if (c) c.textContent = Math.ceil(falta / 1000);
+      setTimeout(paso, 100);
+    };
+    paso();
   }
 
   // ---------- 2. Preparar (descargar todo antes de empezar) ----------
@@ -71,19 +182,20 @@ const Sesion = (() => {
       <div class="s-centro">
         <p class="s-etiqueta">${esc(s.modo.nombre)} · ${s.minutos} min</p>
         <h1>Preparando el audio…</h1>
+        ${s.pareja && Pareja.rol === "crea" ? `<p class="suave s-codigo-tit">Código de la sala</p><p class="s-codigo">${esc(Pareja.codigo)}</p>` : ""}
         <div class="barra"><span id="barra"></span></div>
         <p class="suave">Se guarda en el móvil para que suene sin cortes, aunque se vaya internet.</p>
       </div>`, "s-pregunta s-calma");
     try {
       // Una sola voz para toda la sesión (también "Volver al cuerpo"). Se decide aquí y ya no cambia.
-      const voz = await Plan.fijarVoz(s.tipo, s.modo.id, s.minutos);
+      const voz = await Plan.fijarVoz(s.tipo, s.modo.id, s.minutos, s.pareja);
       s.voz = voz.voz;
       s.avisoVoz = voz.completa ? "" : `La ${Plan.VOCES[voz.elegida]} aún no tiene todos los audios de esta sesión: hoy suena entera con la ${Plan.VOCES[voz.voz]}.`;
-      const plan = s.tipo === "programa" ? await Plan.crearPrograma(s.modo.id, s.minutos)
+      const plan = s.tipo === "programa" ? await Plan.crearPrograma(s.modo.id, s.minutos, { enPareja: s.pareja })
                                          : await Plan.crear(s.modo.id, s.minutos, { suave: s.suave });
       plan.nombre = s.modo.nombre;
       const volver = await Plan.volverAlCuerpo({ ganancia: plan.gananciaVolver ?? 1 });
-      s.tecnica = ajustes().tecnica;
+      s.tecnica = s.pareja ? "b" : ajustes().tecnica;   // En pareja, siempre la pista continua (se alinea con la velocidad)
       s.sonido = null;
       s.sinPregunta = !!plan.sinPregunta;    // Dormir: sin pregunta final
       s.animQuieta = plan.animQuieta;        // Observarte: el anillo se queda quieto desde la frase 25
@@ -93,7 +205,7 @@ const Sesion = (() => {
       await Reproductor.preparar(plan, volver, s.tecnica, (p) => {
         const b = capa.querySelector("#barra"); if (b) b.style.width = Math.round(p * 100) + "%";
       }, s.sonido);
-      listo();
+      if (s.pareja) salaLista(); else listo();
     } catch (e) {
       console.error(e);
       mostrar(`
@@ -121,7 +233,7 @@ const Sesion = (() => {
         <button class="boton-grande" id="empezar-ya">Empezar</button>
       </div>`, "s-pregunta s-calma");
     capa.querySelector(".cerrar").onclick = () => cerrar(s.volverA);
-    capa.querySelector("#empezar-ya").onclick = sonar;   // el toque permite al móvil sonar
+    capa.querySelector("#empezar-ya").onclick = () => sonar();   // el toque permite al móvil sonar
   }
 
   // ---------- Volumen de voz, fondo y frecuencia (se recuerda para la próxima vez) ----------
@@ -168,11 +280,11 @@ const Sesion = (() => {
   }
 
   // ---------- 3. La sesión ----------
-  function sonar() {
+  function sonar(retraso = 0) {
     mostrar(`
       <button class="s-sonido" id="abrir-sonido">Sonido</button>
       ${panelSonido()}
-      <p class="s-etiqueta">${esc(s.modo.nombre)}</p>
+      <p class="s-etiqueta">${esc(s.modo.nombre)}${s.pareja ? ` ${punto()}` : ""}</p>
       <div class="respira" aria-hidden="true"><div class="circulo" id="circulo"></div></div>
       <p class="s-fase" id="fase" aria-live="off">&nbsp;</p>
       <p class="s-tiempo" id="tiempo" aria-label="Tiempo que queda"></p>
@@ -191,7 +303,8 @@ const Sesion = (() => {
     const fin = (completa) => (s.sinPregunta ? terminarCallado(completa) : despues(completa));
     capa.querySelector("#terminar").onclick = async () => { await anim?.salir(); fin(false); };
     s.inicio = Date.now();
-    Reproductor.empezar(() => fin(true), pintarEstado);
+    Reproductor.empezar(() => fin(true), pintarEstado, retraso);
+    if (s.pareja) { Pareja.empezarSesion(); Pareja.alCambio(pintarSala); pintarSala(); }
     anim = s.tipo === "programa" ? Animacion.montar(capa, s.modo.id, Reproductor.relojRespiracion, { quietaDesde: s.animQuieta }) : null;
     mantenerPantalla();
     pintarEstado();
@@ -241,7 +354,7 @@ const Sesion = (() => {
     if (!s) return;
     s.completa = completa;
     cancelAnimationFrame(dibujo); anim?.quitar(); anim = null;
-    Reproductor.parar(); soltarPantalla();
+    Reproductor.parar(); soltarPantalla(); Pareja.salir();
     s.medida = Reproductor.medida();
     registrar("");
     cerrar("#inicio");
@@ -252,7 +365,7 @@ const Sesion = (() => {
     if (!s) return;
     s.completa = completa;
     cancelAnimationFrame(dibujo); anim?.quitar(); anim = null;
-    Reproductor.parar(); soltarPantalla();
+    Reproductor.parar(); soltarPantalla(); Pareja.salir();
     s.medida = Reproductor.medida();
     mostrar(`
       <div class="s-centro">

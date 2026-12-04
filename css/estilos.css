@@ -285,3 +285,16 @@ body.en-sesion .pestanas, body.en-sesion main { display: none; }
 .anim-ansiedad .circulo { background: radial-gradient(circle at 50% 50%, rgba(168,145,240,.38), rgba(168,145,240,.10) 60%, rgba(168,145,240,0) 74%);
   box-shadow: 0 0 90px rgba(168,145,240,.12); }
 .anim-juntos .circulo, .anim-juntos.pausada .circulo { opacity: 0; }
+
+/* ===== En pareja ===== */
+.punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #8A8EA8; opacity: .7; vertical-align: middle; transition: background-color 1.2s ease, opacity 1.2s ease; }
+.punto.on { background: #6FCF97; opacity: 1; }
+.s-etiqueta .punto { margin-left: 8px; width: 7px; height: 7px; }
+.s-pareja { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--suave); min-height: 1.5em; }
+.s-codigo { margin: 4px 0 12px; font-size: 2.2rem; letter-spacing: .3em; font-weight: 600; font-variant-numeric: tabular-nums; padding-left: .3em; }
+.s-codigo-tit { margin: 16px 0 0; }
+.s-cuenta { margin: 24px 0 8px; font-size: 4.5rem; font-weight: 300; font-variant-numeric: tabular-nums; }
+.s-o { margin: 14px 0 6px; }
+.s-unirse { text-align: left; margin: 8px 0 12px; }
+.s-unirse input { font: inherit; font-size: 1.3rem; letter-spacing: .25em; text-transform: uppercase; text-align: center; padding: 12px; border-radius: 14px; border: 2px solid var(--linea); background: var(--tarjeta2); color: var(--texto); }
+.boton-grande[hidden] { display: none; }
