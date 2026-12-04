@@ -1,6 +1,6 @@
 // Guarda la app en el móvil para que abra sin internet.
 // Al cambiar archivos, sube el número de VERSION para que los móviles descarguen lo nuevo.
-const VERSION = "ha-v19";
+const VERSION = "ha-v20";
 // El audio de las sesiones no va en esta lista: se guarda la primera vez que se prepara cada sesión.
 const ARCHIVOS = [
   "./", "index.html", "css/estilos.css", "manifest.webmanifest",

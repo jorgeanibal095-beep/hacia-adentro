@@ -40,9 +40,11 @@ const Plan = (() => {
 
   // Fija la voz de la sesión que se va a preparar (se llama una vez, antes de crear el plan).
   // Cambiar la voz en Ajustes después no toca esta sesión: vale para la siguiente.
-  async function fijarVoz(tipo, modoId, minutos, enPareja = false) {
+  // forzada (En pareja): la voz de la sala; si este móvil no la tiene completa, la Voz 1.
+  async function fijarVoz(tipo, modoId, minutos, enPareja = false, forzada = null) {
     await cargarDatos();
-    const elegida = vozElegida(), candidatas = [...new Set([elegida, ...RESERVAS])];
+    const elegida = forzada || vozElegida();
+    const candidatas = forzada ? [...new Set([forzada, "espana_chica"])].filter((v) => VOCES[v]) : [...new Set([elegida, ...RESERVAS])];
     const indices = await Promise.all(candidatas.map(leerIndice));
     const lista = necesarias(tipo, modoId, minutos, enPareja);
     const k = candidatas.findIndex((_, i) => tieneTodo(indices[i], lista));

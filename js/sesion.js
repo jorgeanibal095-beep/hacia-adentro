@@ -104,10 +104,11 @@ const Sesion = (() => {
     capa.querySelector(".cerrar").onclick = () => cerrar(s.volverA);
     const aviso = setTimeout(() => { const e = capa.querySelector("#sala-estado"); if (e) e.textContent = "Aún no la encuentro. Comprueba el código con tu pareja."; }, 10000);
     Pareja.alCambio(() => {
-      const otra = Pareja.pareja(), p = otra?.rol === "crea" && programaPorId(otra.prog);
+      const otra = Pareja.pareja(), p = otra?.rol === "crea" && otra.voz && programaPorId(otra.prog);
       if (!p || !s) return;
       clearTimeout(aviso);
       s.modo = { id: p.id, nombre: p.nombre }; s.minutos = otra.min; s.volverA = `#programa/${p.id}`;
+      s.vozSala = otra.voz;   // la voz de quien creó la sala (si aquí no está, la Voz 1)
       Pareja.alCambio(pintarSala);
       preparar();
     });
@@ -117,13 +118,15 @@ const Sesion = (() => {
   function pintarSala() {
     if (!s?.pareja) return;
     const con = Pareja.conectada(), otra = Pareja.pareja(), crea = Pareja.rol === "crea";
+    // La otra persona no tiene la voz de la sala: los dos pasan a la Voz 1 (se prepara de nuevo el audio aquí).
+    if (crea && otra?.voz && otra.voz !== s.voz && !s.preparando && !s.contando) { s.vozSala = otra.voz; preparar(); return; }
     capa.querySelectorAll(".punto").forEach((x) => x.classList.toggle("on", con));
     const txt = capa.querySelector("#estado-pareja span");
     if (txt) txt.textContent = !con ? (crea ? "Esperando a tu pareja…" : "Sin conexión con tu pareja")
       : crea ? (otra?.listo && otra?.reloj ? "Tu pareja está lista" : "Tu pareja está conectada. Esperando a que esté lista…")
       : (s.listoPareja ? "Esperando a que tu pareja pulse Empezar" : "Conectado con tu pareja");
     const b = capa.querySelector("#empezar-ya");
-    if (b && crea) b.disabled = !(con && otra?.listo && otra?.reloj);
+    if (b && crea) b.disabled = !(con && otra?.listo && otra?.reloj && otra?.voz === s.voz);
   }
 
   function salaLista() {
@@ -134,7 +137,7 @@ const Sesion = (() => {
         ${etiquetaPareja()}
         ${crea ? `<p class="suave s-codigo-tit">Código de la sala</p><p class="s-codigo">${esc(Pareja.codigo)}</p>` : `<h1>Todo listo</h1>`}
         <p class="s-pareja" id="estado-pareja">${punto()}<span></span></p>
-        ${s.avisoVoz ? `<p class="suave">${esc(s.avisoVoz)}</p>` : ""}
+        <p class="suave s-voz">Voz de la sesión: ${esc(Plan.VOCES[s.voz] || s.voz)}, la misma en los dos móviles</p>
         ${s.sonido?.binaural?.puntos?.length && s.sonido.audio !== "solo_voz" ? `<p class="aviso-auriculares">Para esta práctica, usa auriculares.</p>` : ""}
         <p>Busca una postura cómoda.</p>
         ${crea ? `<button class="boton-grande" id="empezar-ya" disabled>Empezar</button>`
@@ -142,9 +145,11 @@ const Sesion = (() => {
       </div>`, "s-pregunta s-calma");
     capa.querySelector(".cerrar").onclick = () => cerrar(s.volverA);
     if (crea) {
-      Pareja.marcar({ listo: true });
+      Pareja.marcar({ listo: true, voz: s.voz });
       capa.querySelector("#empezar-ya").onclick = () => { Reproductor.desbloquear(); cuentaAtras(Pareja.programarInicio()); };
     } else {
+      Pareja.marcar({ voz: s.voz });
+      if (s.listoPareja) capa.querySelector("#listo-ya").hidden = true;
       capa.querySelector("#listo-ya").onclick = (e) => {   // este toque permite al móvil sonar al acabar la cuenta atrás
         Reproductor.desbloquear(); Pareja.marcar({ listo: true }); s.listoPareja = true; e.target.hidden = true; pintarSala();
       };
@@ -188,7 +193,8 @@ const Sesion = (() => {
       </div>`, "s-pregunta s-calma");
     try {
       // Una sola voz para toda la sesión (también "Volver al cuerpo"). Se decide aquí y ya no cambia.
-      const voz = await Plan.fijarVoz(s.tipo, s.modo.id, s.minutos, s.pareja);
+      s.preparando = true;
+      const voz = await Plan.fijarVoz(s.tipo, s.modo.id, s.minutos, s.pareja, s.pareja ? s.vozSala : null);
       s.voz = voz.voz;
       s.avisoVoz = voz.completa ? "" : `La ${Plan.VOCES[voz.elegida]} aún no tiene todos los audios de esta sesión: hoy suena entera con la ${Plan.VOCES[voz.voz]}.`;
       const plan = s.tipo === "programa" ? await Plan.crearPrograma(s.modo.id, s.minutos, { enPareja: s.pareja })
@@ -205,6 +211,7 @@ const Sesion = (() => {
       await Reproductor.preparar(plan, volver, s.tecnica, (p) => {
         const b = capa.querySelector("#barra"); if (b) b.style.width = Math.round(p * 100) + "%";
       }, s.sonido);
+      s.preparando = false;
       if (s.pareja) salaLista(); else listo();
     } catch (e) {
       console.error(e);

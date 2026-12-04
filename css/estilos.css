@@ -298,3 +298,4 @@ body.en-sesion .pestanas, body.en-sesion main { display: none; }
 .s-unirse { text-align: left; margin: 8px 0 12px; }
 .s-unirse input { font: inherit; font-size: 1.3rem; letter-spacing: .25em; text-transform: uppercase; text-align: center; padding: 12px; border-radius: 14px; border: 2px solid var(--linea); background: var(--tarjeta2); color: var(--texto); }
 .boton-grande[hidden] { display: none; }
+.s-voz { font-size: .85rem; margin: 2px 0 8px; }
