@@ -1,0 +1,1167 @@
+{
+"ancla": {
+"an_i1": {
+"archivo": "ancla/an_i1.mp3",
+"duracion": 5.3
+},
+"r1": {
+"archivo": "ancla/r1.mp3",
+"duracion": 6.83
+},
+"r2": {
+"archivo": "ancla/r2.mp3",
+"duracion": 8.02
+},
+"an1": {
+"archivo": "ancla/an1.mp3",
+"duracion": 3.35
+},
+"an2": {
+"archivo": "ancla/an2.mp3",
+"duracion": 3.1
+},
+"r4": {
+"archivo": "ancla/r4.mp3",
+"duracion": 7.23
+},
+"r5": {
+"archivo": "ancla/r5.mp3",
+"duracion": 3.81
+},
+"an3": {
+"archivo": "ancla/an3.mp3",
+"duracion": 6.15
+},
+"r6": {
+"archivo": "ancla/r6.mp3",
+"duracion": 0.7
+},
+"r7": {
+"archivo": "ancla/r7.mp3",
+"duracion": 5.0
+},
+"an4": {
+"archivo": "ancla/an4.mp3",
+"duracion": 5.43
+},
+"r8": {
+"archivo": "ancla/r8.mp3",
+"duracion": 3.95
+},
+"r9": {
+"archivo": "ancla/r9.mp3",
+"duracion": 4.27
+},
+"rc1": {
+"archivo": "ancla/rc1.mp3",
+"duracion": 3.51
+},
+"an5": {
+"archivo": "ancla/an5.mp3",
+"duracion": 3.54
+},
+"rc3": {
+"archivo": "ancla/rc3.mp3",
+"duracion": 2.54
+}
+},
+"volver_al_cuerpo": {
+"vb1": {
+"archivo": "volver_al_cuerpo/vb1.mp3",
+"duracion": 4.13
+},
+"vb2": {
+"archivo": "volver_al_cuerpo/vb2.mp3",
+"duracion": 3.28
+},
+"vb3": {
+"archivo": "volver_al_cuerpo/vb3.mp3",
+"duracion": 4.32
+},
+"vb4": {
+"archivo": "volver_al_cuerpo/vb4.mp3",
+"duracion": 2.58
+}
+},
+"_voz": "Voz 1: Piper es_ES-sharvard-medium F",
+"estres": {
+"p1_1": {
+"archivo": "estres/p1_1.mp3?v=fc927eda",
+"duracion": 3.08
+},
+"p1_2": {
+"archivo": "estres/p1_2.mp3?v=b3e9f021",
+"duracion": 4.61
+},
+"p1_3": {
+"archivo": "estres/p1_3.mp3?v=9d342cef",
+"duracion": 4.31
+},
+"p1_4": {
+"archivo": "estres/p1_4.mp3?v=0e1232c9",
+"duracion": 4.37
+},
+"p1_5": {
+"archivo": "estres/p1_5.mp3?v=f2f63168",
+"duracion": 4.97
+},
+"p1_6": {
+"archivo": "estres/p1_6.mp3?v=a6fa5c06",
+"duracion": 6.65
+},
+"p1_7": {
+"archivo": "estres/p1_7.mp3?v=d78cef69",
+"duracion": 2.61
+},
+"p1_8": {
+"archivo": "estres/p1_8.mp3?v=2e0c3a63",
+"duracion": 4.97
+},
+"p1_9": {
+"archivo": "estres/p1_9.mp3?v=6e2641de",
+"duracion": 4.02
+},
+"p1_10": {
+"archivo": "estres/p1_10.mp3?v=543be613",
+"duracion": 4.5
+},
+"p1_11": {
+"archivo": "estres/p1_11.mp3?v=e14b40b0",
+"duracion": 6.12
+},
+"p1_12": {
+"archivo": "estres/p1_12.mp3?v=1fab811d",
+"duracion": 6.19
+},
+"p1_13": {
+"archivo": "estres/p1_13.mp3?v=126556e0",
+"duracion": 3.08
+},
+"p1_14": {
+"archivo": "estres/p1_14.mp3?v=14de9c91",
+"duracion": 4.17
+},
+"p1_15": {
+"archivo": "estres/p1_15.mp3?v=79497bb9",
+"duracion": 2.84
+},
+"p1_16": {
+"archivo": "estres/p1_16.mp3?v=2ba31381",
+"duracion": 3.57
+},
+"p1_17": {
+"archivo": "estres/p1_17.mp3?v=74be41e1",
+"duracion": 3.12
+},
+"p1_18": {
+"archivo": "estres/p1_18.mp3?v=c942762f",
+"duracion": 2.75
+},
+"p1_19": {
+"archivo": "estres/p1_19.mp3?v=cdcbcc1c",
+"duracion": 3.22
+},
+"p1_20": {
+"archivo": "estres/p1_20.mp3?v=d11ec327",
+"duracion": 4.83
+},
+"p1_21": {
+"archivo": "estres/p1_21.mp3?v=76bdb6c9",
+"duracion": 4.0
+},
+"p1_22": {
+"archivo": "estres/p1_22.mp3?v=8f2517b9",
+"duracion": 3.33
+},
+"p1_23": {
+"archivo": "estres/p1_23.mp3?v=dcff1d6c",
+"duracion": 3.74
+},
+"p1_24": {
+"archivo": "estres/p1_24.mp3?v=9a681957",
+"duracion": 3.11
+},
+"p1_25": {
+"archivo": "estres/p1_25.mp3?v=23261d32",
+"duracion": 3.82
+},
+"p1_26": {
+"archivo": "estres/p1_26.mp3?v=0028050f",
+"duracion": 4.74
+},
+"p1_27": {
+"archivo": "estres/p1_27.mp3?v=d2710a5c",
+"duracion": 3.83
+},
+"p1_28": {
+"archivo": "estres/p1_28.mp3?v=52b3c309",
+"duracion": 5.24
+},
+"p1_29": {
+"archivo": "estres/p1_29.mp3?v=b2ea0701",
+"duracion": 5.82
+},
+"p1_30": {
+"archivo": "estres/p1_30.mp3?v=2bd5c295",
+"duracion": 2.88
+},
+"p1_31": {
+"archivo": "estres/p1_31.mp3?v=f264b98b",
+"duracion": 3.14
+},
+"p1_32": {
+"archivo": "estres/p1_32.mp3?v=e3b01ceb",
+"duracion": 4.65
+},
+"p1_33": {
+"archivo": "estres/p1_33.mp3?v=f6a5c0d4",
+"duracion": 2.75
+},
+"p1_34": {
+"archivo": "estres/p1_34.mp3?v=32aeaf3c",
+"duracion": 4.47
+},
+"p1_35": {
+"archivo": "estres/p1_35.mp3?v=9845d225",
+"duracion": 3.67
+},
+"p1_36": {
+"archivo": "estres/p1_36.mp3?v=d6f99c4b",
+"duracion": 6.24
+},
+"p1_37": {
+"archivo": "estres/p1_37.mp3?v=debe941a",
+"duracion": 3.96
+},
+"p1_38": {
+"archivo": "estres/p1_38.mp3?v=7e57457c",
+"duracion": 2.45
+},
+"p1_39": {
+"archivo": "estres/p1_39.mp3?v=f57c5fa1",
+"duracion": 4.02
+},
+"p1_40": {
+"archivo": "estres/p1_40.mp3?v=2406a46e",
+"duracion": 4.28
+},
+"p1_41": {
+"archivo": "estres/p1_41.mp3?v=5b153630",
+"duracion": 7.77
+},
+"p1_42": {
+"archivo": "estres/p1_42.mp3?v=5983d14f",
+"duracion": 5.4
+},
+"p1_43": {
+"archivo": "estres/p1_43.mp3?v=52d6755e",
+"duracion": 4.48
+},
+"p1_44": {
+"archivo": "estres/p1_44.mp3?v=f064ca6a",
+"duracion": 5.14
+},
+"p1_45": {
+"archivo": "estres/p1_45.mp3?v=fa6ec714",
+"duracion": 2.34
+}
+},
+"ansiedad": {
+"p2_1": {
+"archivo": "ansiedad/p2_1.mp3?v=38e684a3",
+"duracion": 3.65
+},
+"p2_2": {
+"archivo": "ansiedad/p2_2.mp3?v=0dd65468",
+"duracion": 5.47
+},
+"p2_3": {
+"archivo": "ansiedad/p2_3.mp3?v=ac5c975e",
+"duracion": 4.48
+},
+"p2_4": {
+"archivo": "ansiedad/p2_4.mp3?v=b4735bdb",
+"duracion": 5.76
+},
+"p2_5": {
+"archivo": "ansiedad/p2_5.mp3?v=03b908ae",
+"duracion": 6.72
+},
+"p2_6": {
+"archivo": "ansiedad/p2_6.mp3?v=1d9e8b74",
+"duracion": 4.06
+},
+"p2_7": {
+"archivo": "ansiedad/p2_7.mp3?v=26b122f9",
+"duracion": 4.95
+},
+"p2_8": {
+"archivo": "ansiedad/p2_8.mp3?v=c9f1e872",
+"duracion": 2.9
+},
+"p2_9": {
+"archivo": "ansiedad/p2_9.mp3?v=a5aa1b81",
+"duracion": 4.81
+},
+"p2_10": {
+"archivo": "ansiedad/p2_10.mp3?v=8542e526",
+"duracion": 6.54
+},
+"p2_11": {
+"archivo": "ansiedad/p2_11.mp3?v=83fdaaba",
+"duracion": 3.44
+},
+"p2_12": {
+"archivo": "ansiedad/p2_12.mp3?v=58d356e2",
+"duracion": 6.29
+},
+"p2_13": {
+"archivo": "ansiedad/p2_13.mp3?v=92bd9c92",
+"duracion": 5.17
+},
+"p2_14": {
+"archivo": "ansiedad/p2_14.mp3?v=ece24a45",
+"duracion": 8.19
+},
+"p2_15": {
+"archivo": "ansiedad/p2_15.mp3?v=e08049b3",
+"duracion": 3.88
+},
+"p2_16": {
+"archivo": "ansiedad/p2_16.mp3?v=e8708dfc",
+"duracion": 2.66
+},
+"p2_17": {
+"archivo": "ansiedad/p2_17.mp3?v=30685f4b",
+"duracion": 4.0
+},
+"p2_18": {
+"archivo": "ansiedad/p2_18.mp3?v=f150ef20",
+"duracion": 8.51
+},
+"p2_19": {
+"archivo": "ansiedad/p2_19.mp3?v=eb8ee274",
+"duracion": 9.64
+},
+"p2_20": {
+"archivo": "ansiedad/p2_20.mp3?v=b2b9d90e",
+"duracion": 7.7
+},
+"p2_21": {
+"archivo": "ansiedad/p2_21.mp3?v=fb02793b",
+"duracion": 3.29
+},
+"p2_22": {
+"archivo": "ansiedad/p2_22.mp3?v=132d3ccb",
+"duracion": 5.61
+},
+"p2_23": {
+"archivo": "ansiedad/p2_23.mp3?v=18a7b643",
+"duracion": 4.29
+},
+"p2_24": {
+"archivo": "ansiedad/p2_24.mp3?v=7bdacd04",
+"duracion": 6.59
+},
+"p2_25": {
+"archivo": "ansiedad/p2_25.mp3?v=11341db8",
+"duracion": 4.69
+},
+"p2_26": {
+"archivo": "ansiedad/p2_26.mp3?v=debcef87",
+"duracion": 8.44
+},
+"p2_27": {
+"archivo": "ansiedad/p2_27.mp3?v=b4e1f50d",
+"duracion": 5.05
+},
+"p2_28": {
+"archivo": "ansiedad/p2_28.mp3?v=9434310c",
+"duracion": 5.6
+},
+"p2_29": {
+"archivo": "ansiedad/p2_29.mp3?v=44333fbe",
+"duracion": 6.1
+},
+"p2_30": {
+"archivo": "ansiedad/p2_30.mp3?v=0f7e13fa",
+"duracion": 8.32
+},
+"p2_31": {
+"archivo": "ansiedad/p2_31.mp3?v=2dbeb0f8",
+"duracion": 5.53
+},
+"p2_32": {
+"archivo": "ansiedad/p2_32.mp3?v=527491ec",
+"duracion": 5.12
+},
+"p2_33": {
+"archivo": "ansiedad/p2_33.mp3?v=cf5349a7",
+"duracion": 6.04
+},
+"p2_34": {
+"archivo": "ansiedad/p2_34.mp3?v=607b6f6b",
+"duracion": 3.43
+},
+"p2_35": {
+"archivo": "ansiedad/p2_35.mp3?v=00dfd64e",
+"duracion": 6.17
+},
+"p2_36": {
+"archivo": "ansiedad/p2_36.mp3?v=f79f2c76",
+"duracion": 6.58
+},
+"p2_37": {
+"archivo": "ansiedad/p2_37.mp3?v=78642544",
+"duracion": 4.81
+},
+"p2_38": {
+"archivo": "ansiedad/p2_38.mp3?v=38495b45",
+"duracion": 3.33
+},
+"p2_39": {
+"archivo": "ansiedad/p2_39.mp3?v=b4da6899",
+"duracion": 6.38
+},
+"p2_40": {
+"archivo": "ansiedad/p2_40.mp3?v=552e65e8",
+"duracion": 5.57
+},
+"p2_41": {
+"archivo": "ansiedad/p2_41.mp3?v=a43916e1",
+"duracion": 3.45
+},
+"p2_42": {
+"archivo": "ansiedad/p2_42.mp3?v=c00b89d6",
+"duracion": 4.65
+},
+"p2_43": {
+"archivo": "ansiedad/p2_43.mp3?v=8589e5e7",
+"duracion": 7.08
+},
+"p2_44": {
+"archivo": "ansiedad/p2_44.mp3?v=4f9ee6a6",
+"duracion": 4.07
+},
+"p2_45": {
+"archivo": "ansiedad/p2_45.mp3?v=28cb2775",
+"duracion": 5.95
+},
+"p2_46": {
+"archivo": "ansiedad/p2_46.mp3?v=726ced78",
+"duracion": 3.72
+},
+"p2_47": {
+"archivo": "ansiedad/p2_47.mp3?v=43f88a90",
+"duracion": 2.37
+}
+},
+"concentracion": {
+"p3_1": {
+"archivo": "concentracion/p3_1.mp3?v=52b11bb6",
+"duracion": 5.66
+},
+"p3_2": {
+"archivo": "concentracion/p3_2.mp3?v=72825303",
+"duracion": 4.56
+},
+"p3_3": {
+"archivo": "concentracion/p3_3.mp3?v=53011311",
+"duracion": 5.56
+},
+"p3_4": {
+"archivo": "concentracion/p3_4.mp3?v=6d7797e1",
+"duracion": 4.59
+},
+"p3_5": {
+"archivo": "concentracion/p3_5.mp3?v=8bb0efef",
+"duracion": 4.23
+},
+"p3_6": {
+"archivo": "concentracion/p3_6.mp3?v=c72d0207",
+"duracion": 5.36
+},
+"p3_7": {
+"archivo": "concentracion/p3_7.mp3?v=cd8039e2",
+"duracion": 7.42
+},
+"p3_8": {
+"archivo": "concentracion/p3_8.mp3?v=efbb3988",
+"duracion": 4.02
+},
+"p3_9": {
+"archivo": "concentracion/p3_9.mp3?v=d54f2070",
+"duracion": 7.79
+},
+"p3_10": {
+"archivo": "concentracion/p3_10.mp3?v=623440e3",
+"duracion": 4.93
+},
+"p3_11": {
+"archivo": "concentracion/p3_11.mp3?v=aebc9a2f",
+"duracion": 3.72
+},
+"p3_12": {
+"archivo": "concentracion/p3_12.mp3?v=aacb07eb",
+"duracion": 2.86
+},
+"p3_13": {
+"archivo": "concentracion/p3_13.mp3?v=74bb27fc",
+"duracion": 4.33
+},
+"p3_14": {
+"archivo": "concentracion/p3_14.mp3?v=2635bd7b",
+"duracion": 4.05
+},
+"p3_15": {
+"archivo": "concentracion/p3_15.mp3?v=80e72a51",
+"duracion": 3.95
+},
+"p3_16": {
+"archivo": "concentracion/p3_16.mp3?v=4f9bc1af",
+"duracion": 5.32
+},
+"p3_17": {
+"archivo": "concentracion/p3_17.mp3?v=202ea2a3",
+"duracion": 4.55
+},
+"p3_18": {
+"archivo": "concentracion/p3_18.mp3?v=1f748eb4",
+"duracion": 2.57
+},
+"p3_19": {
+"archivo": "concentracion/p3_19.mp3?v=32e5951e",
+"duracion": 6.46
+},
+"p3_20": {
+"archivo": "concentracion/p3_20.mp3?v=11adc224",
+"duracion": 3.11
+},
+"p3_21": {
+"archivo": "concentracion/p3_21.mp3?v=b2b5dbb5",
+"duracion": 7.48
+},
+"p3_22": {
+"archivo": "concentracion/p3_22.mp3?v=6527a83e",
+"duracion": 4.91
+},
+"p3_23": {
+"archivo": "concentracion/p3_23.mp3?v=23c14fe1",
+"duracion": 4.89
+},
+"p3_24": {
+"archivo": "concentracion/p3_24.mp3?v=42e209c3",
+"duracion": 3.37
+},
+"p3_25": {
+"archivo": "concentracion/p3_25.mp3?v=67f733af",
+"duracion": 3.37
+},
+"p3_26": {
+"archivo": "concentracion/p3_26.mp3?v=fd5b1cf6",
+"duracion": 6.34
+},
+"p3_27": {
+"archivo": "concentracion/p3_27.mp3?v=d65cf8a7",
+"duracion": 5.55
+},
+"p3_28": {
+"archivo": "concentracion/p3_28.mp3?v=5a968dc7",
+"duracion": 3.47
+},
+"p3_29": {
+"archivo": "concentracion/p3_29.mp3?v=6249507b",
+"duracion": 5.07
+},
+"p3_30": {
+"archivo": "concentracion/p3_30.mp3?v=8cbb72c4",
+"duracion": 4.04
+},
+"p3_31": {
+"archivo": "concentracion/p3_31.mp3?v=eda0996c",
+"duracion": 4.75
+},
+"p3_32": {
+"archivo": "concentracion/p3_32.mp3?v=cf17df54",
+"duracion": 4.62
+},
+"p3_33": {
+"archivo": "concentracion/p3_33.mp3?v=00e2840d",
+"duracion": 2.19
+},
+"p3_34": {
+"archivo": "concentracion/p3_34.mp3?v=90cad118",
+"duracion": 2.19
+}
+},
+"dormir": {
+"p4_1": {
+"archivo": "dormir/p4_1.mp3?v=96d57dd4",
+"duracion": 4.52
+},
+"p4_2": {
+"archivo": "dormir/p4_2.mp3?v=853e69a3",
+"duracion": 6.08
+},
+"p4_3": {
+"archivo": "dormir/p4_3.mp3?v=e4f68cc4",
+"duracion": 6.16
+},
+"p4_4": {
+"archivo": "dormir/p4_4.mp3?v=e243890b",
+"duracion": 7.16
+},
+"p4_5": {
+"archivo": "dormir/p4_5.mp3?v=3a36e0d8",
+"duracion": 4.7
+},
+"p4_6": {
+"archivo": "dormir/p4_6.mp3?v=c2b42386",
+"duracion": 5.73
+},
+"p4_7": {
+"archivo": "dormir/p4_7.mp3?v=a93b91ac",
+"duracion": 4.85
+},
+"p4_8": {
+"archivo": "dormir/p4_8.mp3?v=51bac76a",
+"duracion": 5.69
+},
+"p4_9": {
+"archivo": "dormir/p4_9.mp3?v=83e923c5",
+"duracion": 2.88
+},
+"p4_10": {
+"archivo": "dormir/p4_10.mp3?v=c8f60866",
+"duracion": 5.4
+},
+"p4_11": {
+"archivo": "dormir/p4_11.mp3?v=5506590b",
+"duracion": 4.95
+},
+"p4_12": {
+"archivo": "dormir/p4_12.mp3?v=f42edbcf",
+"duracion": 1.76
+},
+"p4_13": {
+"archivo": "dormir/p4_13.mp3?v=7fce40fd",
+"duracion": 5.32
+},
+"p4_14": {
+"archivo": "dormir/p4_14.mp3?v=3319044f",
+"duracion": 3.62
+},
+"p4_15": {
+"archivo": "dormir/p4_15.mp3?v=098a4c8e",
+"duracion": 4.64
+},
+"p4_16": {
+"archivo": "dormir/p4_16.mp3?v=8c5cb46a",
+"duracion": 1.53
+},
+"p4_17": {
+"archivo": "dormir/p4_17.mp3?v=e143d89a",
+"duracion": 4.54
+},
+"p4_18": {
+"archivo": "dormir/p4_18.mp3?v=6d5129af",
+"duracion": 4.0
+},
+"p4_19": {
+"archivo": "dormir/p4_19.mp3?v=b62d9c8d",
+"duracion": 5.14
+},
+"p4_20": {
+"archivo": "dormir/p4_20.mp3?v=c559b1ab",
+"duracion": 6.07
+},
+"p4_21": {
+"archivo": "dormir/p4_21.mp3?v=17ccb3b1",
+"duracion": 4.58
+},
+"p4_22": {
+"archivo": "dormir/p4_22.mp3?v=232bf946",
+"duracion": 3.09
+},
+"p4_23": {
+"archivo": "dormir/p4_23.mp3?v=922af2b2",
+"duracion": 5.27
+},
+"p4_24": {
+"archivo": "dormir/p4_24.mp3?v=19fefa41",
+"duracion": 1.81
+},
+"p4_25": {
+"archivo": "dormir/p4_25.mp3?v=fcf9c874",
+"duracion": 1.69
+},
+"p4_26": {
+"archivo": "dormir/p4_26.mp3?v=44cacf59",
+"duracion": 6.9
+},
+"p4_27": {
+"archivo": "dormir/p4_27.mp3?v=208a8af4",
+"duracion": 2.29
+},
+"p4_28": {
+"archivo": "dormir/p4_28.mp3?v=dc3d30b5",
+"duracion": 2.28
+},
+"p4_29": {
+"archivo": "dormir/p4_29.mp3?v=2bb7cd7d",
+"duracion": 5.96
+},
+"p4_30": {
+"archivo": "dormir/p4_30.mp3?v=55413914",
+"duracion": 3.14
+},
+"p4_31": {
+"archivo": "dormir/p4_31.mp3?v=5c36d9c6",
+"duracion": 3.57
+},
+"p4_32": {
+"archivo": "dormir/p4_32.mp3?v=d50f09ba",
+"duracion": 0.99
+},
+"p4_33": {
+"archivo": "dormir/p4_33.mp3?v=949ee6a7",
+"duracion": 2.33
+},
+"p4_34": {
+"archivo": "dormir/p4_34.mp3?v=b47f7b95",
+"duracion": 1.14
+}
+},
+"gratitud": {
+"p5_1": {
+"archivo": "gratitud/p5_1.mp3?v=21e5b1ac",
+"duracion": 3.41
+},
+"p5_2": {
+"archivo": "gratitud/p5_2.mp3?v=e9723cd2",
+"duracion": 3.46
+},
+"p5_3": {
+"archivo": "gratitud/p5_3.mp3?v=5ac212b2",
+"duracion": 8.13
+},
+"p5_4": {
+"archivo": "gratitud/p5_4.mp3?v=6d636cb1",
+"duracion": 4.96
+},
+"p5_5": {
+"archivo": "gratitud/p5_5.mp3?v=f348c8a9",
+"duracion": 3.96
+},
+"p5_6": {
+"archivo": "gratitud/p5_6.mp3?v=7a41bfbf",
+"duracion": 7.77
+},
+"p5_7": {
+"archivo": "gratitud/p5_7.mp3?v=c38ce09b",
+"duracion": 7.91
+},
+"p5_8": {
+"archivo": "gratitud/p5_8.mp3?v=935bca9d",
+"duracion": 4.57
+},
+"p5_9": {
+"archivo": "gratitud/p5_9.mp3?v=0d26648c",
+"duracion": 5.79
+},
+"p5_10": {
+"archivo": "gratitud/p5_10.mp3?v=72f187a2",
+"duracion": 9.52
+},
+"p5_11": {
+"archivo": "gratitud/p5_11.mp3?v=0e1927c1",
+"duracion": 5.0
+},
+"p5_12": {
+"archivo": "gratitud/p5_12.mp3?v=4add6e4f",
+"duracion": 4.96
+},
+"p5_13": {
+"archivo": "gratitud/p5_13.mp3?v=e5f7d73c",
+"duracion": 3.52
+},
+"p5_14": {
+"archivo": "gratitud/p5_14.mp3?v=9d35e018",
+"duracion": 2.28
+},
+"p5_15": {
+"archivo": "gratitud/p5_15.mp3?v=eae7eba2",
+"duracion": 1.98
+},
+"p5_16": {
+"archivo": "gratitud/p5_16.mp3?v=333fb26a",
+"duracion": 6.96
+},
+"p5_17": {
+"archivo": "gratitud/p5_17.mp3?v=f5945ce3",
+"duracion": 6.49
+},
+"p5_18": {
+"archivo": "gratitud/p5_18.mp3?v=857fa9d9",
+"duracion": 5.37
+},
+"p5_19": {
+"archivo": "gratitud/p5_19.mp3?v=50ff4812",
+"duracion": 3.28
+},
+"p5_20": {
+"archivo": "gratitud/p5_20.mp3?v=03673608",
+"duracion": 8.28
+},
+"p5_21": {
+"archivo": "gratitud/p5_21.mp3?v=9f237d99",
+"duracion": 2.32
+},
+"p5_22": {
+"archivo": "gratitud/p5_22.mp3?v=90cc314e",
+"duracion": 6.35
+},
+"p5_23": {
+"archivo": "gratitud/p5_23.mp3?v=940df01d",
+"duracion": 3.9
+},
+"p5_24": {
+"archivo": "gratitud/p5_24.mp3?v=cd4efd00",
+"duracion": 3.52
+},
+"p5_25": {
+"archivo": "gratitud/p5_25.mp3?v=2c8014ba",
+"duracion": 2.66
+},
+"p5_26": {
+"archivo": "gratitud/p5_26.mp3?v=73b9a78c",
+"duracion": 4.19
+},
+"p5_27": {
+"archivo": "gratitud/p5_27.mp3?v=04f315ea",
+"duracion": 6.1
+},
+"p5_28": {
+"archivo": "gratitud/p5_28.mp3?v=4d5ddb7f",
+"duracion": 4.29
+},
+"p5_29": {
+"archivo": "gratitud/p5_29.mp3?v=23d84e39",
+"duracion": 3.09
+},
+"p5_30": {
+"archivo": "gratitud/p5_30.mp3?v=c9371dd0",
+"duracion": 4.21
+},
+"p5_31": {
+"archivo": "gratitud/p5_31.mp3?v=a3990608",
+"duracion": 4.66
+},
+"p5_32": {
+"archivo": "gratitud/p5_32.mp3?v=a9524316",
+"duracion": 4.88
+},
+"p5_33": {
+"archivo": "gratitud/p5_33.mp3?v=a88cb3ee",
+"duracion": 1.87
+},
+"p5_34": {
+"archivo": "gratitud/p5_34.mp3?v=25481800",
+"duracion": 2.21
+}
+},
+"juntos": {
+"p6_1": {
+"archivo": "juntos/p6_1.mp3?v=6e4c75cc",
+"duracion": 7.39
+},
+"p6_2": {
+"archivo": "juntos/p6_2.mp3?v=8d0f1dc3",
+"duracion": 6.36
+},
+"p6_3": {
+"archivo": "juntos/p6_3.mp3?v=a314dac6",
+"duracion": 3.62
+},
+"p6_4": {
+"archivo": "juntos/p6_4.mp3?v=0cec076d",
+"duracion": 5.75
+},
+"p6_5": {
+"archivo": "juntos/p6_5.mp3?v=0197d520",
+"duracion": 2.66
+},
+"p6_6": {
+"archivo": "juntos/p6_6.mp3?v=28074fc5",
+"duracion": 6.54
+},
+"p6_7": {
+"archivo": "juntos/p6_7.mp3?v=8b7e4803",
+"duracion": 3.86
+},
+"p6_8": {
+"archivo": "juntos/p6_8.mp3?v=984e3c04",
+"duracion": 3.28
+},
+"p6_9": {
+"archivo": "juntos/p6_9.mp3?v=cf5098b0",
+"duracion": 4.85
+},
+"p6_10": {
+"archivo": "juntos/p6_10.mp3?v=936443bc",
+"duracion": 10.52
+},
+"p6_11": {
+"archivo": "juntos/p6_11.mp3?v=50006bc4",
+"duracion": 3.77
+},
+"p6_12": {
+"archivo": "juntos/p6_12.mp3?v=da8e2c47",
+"duracion": 2.44
+},
+"p6_13": {
+"archivo": "juntos/p6_13.mp3?v=ca896d50",
+"duracion": 5.88
+},
+"p6_14": {
+"archivo": "juntos/p6_14.mp3?v=4aa9b0b7",
+"duracion": 5.1
+},
+"p6_15": {
+"archivo": "juntos/p6_15.mp3?v=f46006c7",
+"duracion": 3.2
+},
+"p6_16": {
+"archivo": "juntos/p6_16.mp3?v=49419f59",
+"duracion": 2.49
+},
+"p6_17": {
+"archivo": "juntos/p6_17.mp3?v=5858e1ef",
+"duracion": 4.06
+},
+"p6_18": {
+"archivo": "juntos/p6_18.mp3?v=89c6608f",
+"duracion": 4.47
+},
+"p6_19": {
+"archivo": "juntos/p6_19.mp3?v=ea7b31d4",
+"duracion": 3.14
+},
+"p6_20": {
+"archivo": "juntos/p6_20.mp3?v=131ef058",
+"duracion": 3.34
+},
+"p6_21": {
+"archivo": "juntos/p6_21.mp3?v=130ede80",
+"duracion": 5.57
+},
+"p6_22": {
+"archivo": "juntos/p6_22.mp3?v=ad9bb5d6",
+"duracion": 4.65
+},
+"p6_23": {
+"archivo": "juntos/p6_23.mp3?v=adf8afb3",
+"duracion": 4.17
+},
+"p6_24": {
+"archivo": "juntos/p6_24.mp3?v=0b9c2a77",
+"duracion": 4.29
+},
+"p6_25": {
+"archivo": "juntos/p6_25.mp3?v=6f1f69f4",
+"duracion": 3.64
+},
+"p6_26": {
+"archivo": "juntos/p6_26.mp3?v=0ef9b06d",
+"duracion": 3.16
+},
+"p6_27": {
+"archivo": "juntos/p6_27.mp3?v=a475a733",
+"duracion": 3.36
+},
+"p6_28": {
+"archivo": "juntos/p6_28.mp3?v=80cb6da6",
+"duracion": 4.39
+},
+"p6_29": {
+"archivo": "juntos/p6_29.mp3?v=7c7c4d6c",
+"duracion": 6.71
+},
+"p6_30": {
+"archivo": "juntos/p6_30.mp3?v=fa3d7d1e",
+"duracion": 2.14
+}
+},
+"observarte": {
+"p7_1": {
+"archivo": "observarte/p7_1.mp3?v=59124b11",
+"duracion": 5.02
+},
+"p7_2": {
+"archivo": "observarte/p7_2.mp3?v=b4b3f77f",
+"duracion": 3.78
+},
+"p7_3": {
+"archivo": "observarte/p7_3.mp3?v=b828e2d5",
+"duracion": 6.3
+},
+"p7_4": {
+"archivo": "observarte/p7_4.mp3?v=1443da80",
+"duracion": 3.2
+},
+"p7_5": {
+"archivo": "observarte/p7_5.mp3?v=159d0a02",
+"duracion": 4.23
+},
+"p7_6": {
+"archivo": "observarte/p7_6.mp3?v=02d9374d",
+"duracion": 4.66
+},
+"p7_7": {
+"archivo": "observarte/p7_7.mp3?v=25fc0167",
+"duracion": 4.56
+},
+"p7_8": {
+"archivo": "observarte/p7_8.mp3?v=4ea0bff1",
+"duracion": 3.8
+},
+"p7_9": {
+"archivo": "observarte/p7_9.mp3?v=fae73a44",
+"duracion": 2.63
+},
+"p7_10": {
+"archivo": "observarte/p7_10.mp3?v=6b0d5b6f",
+"duracion": 2.31
+},
+"p7_11": {
+"archivo": "observarte/p7_11.mp3?v=55312f40",
+"duracion": 3.37
+},
+"p7_12": {
+"archivo": "observarte/p7_12.mp3?v=cf0c955b",
+"duracion": 6.65
+},
+"p7_13": {
+"archivo": "observarte/p7_13.mp3?v=689d47f7",
+"duracion": 3.87
+},
+"p7_14": {
+"archivo": "observarte/p7_14.mp3?v=fa6e2cbf",
+"duracion": 4.68
+},
+"p7_15": {
+"archivo": "observarte/p7_15.mp3?v=93ef3c3f",
+"duracion": 6.59
+},
+"p7_16": {
+"archivo": "observarte/p7_16.mp3?v=6a0b81a9",
+"duracion": 4.56
+},
+"p7_17": {
+"archivo": "observarte/p7_17.mp3?v=f4b8df71",
+"duracion": 6.11
+},
+"p7_18": {
+"archivo": "observarte/p7_18.mp3?v=7be86a31",
+"duracion": 6.99
+},
+"p7_19": {
+"archivo": "observarte/p7_19.mp3?v=845a1c76",
+"duracion": 4.26
+},
+"p7_20": {
+"archivo": "observarte/p7_20.mp3?v=2b9d0e86",
+"duracion": 5.79
+},
+"p7_21": {
+"archivo": "observarte/p7_21.mp3?v=df42a8e2",
+"duracion": 7.58
+},
+"p7_22": {
+"archivo": "observarte/p7_22.mp3?v=0ee06630",
+"duracion": 4.44
+},
+"p7_23": {
+"archivo": "observarte/p7_23.mp3?v=a9bd776d",
+"duracion": 3.64
+},
+"p7_24": {
+"archivo": "observarte/p7_24.mp3?v=fb507c79",
+"duracion": 8.57
+},
+"p7_25": {
+"archivo": "observarte/p7_25.mp3?v=7673d93a",
+"duracion": 6.4
+},
+"p7_26": {
+"archivo": "observarte/p7_26.mp3?v=1a5069ec",
+"duracion": 2.94
+},
+"p7_27": {
+"archivo": "observarte/p7_27.mp3?v=ed144af6",
+"duracion": 6.42
+},
+"p7_28": {
+"archivo": "observarte/p7_28.mp3?v=59ceaf03",
+"duracion": 7.02
+},
+"p7_29": {
+"archivo": "observarte/p7_29.mp3?v=3bb6d6bf",
+"duracion": 4.25
+},
+"p7_30": {
+"archivo": "observarte/p7_30.mp3?v=9e7f459e",
+"duracion": 6.46
+},
+"p7_31": {
+"archivo": "observarte/p7_31.mp3?v=c3cde251",
+"duracion": 2.85
+},
+"p7_32": {
+"archivo": "observarte/p7_32.mp3?v=16a24b75",
+"duracion": 3.72
+},
+"p7_33": {
+"archivo": "observarte/p7_33.mp3?v=8b09d293",
+"duracion": 6.52
+},
+"p7_34": {
+"archivo": "observarte/p7_34.mp3?v=1eb45376",
+"duracion": 3.18
+},
+"p7_35": {
+"archivo": "observarte/p7_35.mp3?v=b7e2c8ab",
+"duracion": 4.61
+},
+"p7_36": {
+"archivo": "observarte/p7_36.mp3?v=507b289b",
+"duracion": 5.67
+},
+"p7_37": {
+"archivo": "observarte/p7_37.mp3?v=80028795",
+"duracion": 2.22
+},
+"p7_38": {
+"archivo": "observarte/p7_38.mp3?v=ef6a50ad",
+"duracion": 3.16
+},
+"p7_39": {
+"archivo": "observarte/p7_39.mp3?v=df517a98",
+"duracion": 1.83
+},
+"p7_40": {
+"archivo": "observarte/p7_40.mp3?v=2e937a13",
+"duracion": 2.18
+}
+},
+"pareja": {
+"pareja_inicio": {
+"archivo": "pareja/pareja_inicio.mp3?v=4e3c74d9",
+"duracion": 3.84
+},
+"pareja_final": {
+"archivo": "pareja/pareja_final.mp3?v=0c2ea172",
+"duracion": 2.2
+}
+}
+}

@@ -1,0 +1,221 @@
+// Cada función devuelve el HTML de una pantalla.
+const Pantallas = (() => {
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function saludo(h = new Date().getHours()) {
+    if (h >= 6 && h < 12) return "Buenos días";
+    if (h >= 12 && h < 20) return "Buenas tardes";
+    return "Buenas noches";
+  }
+
+  function sugerencia() {
+    const t = document.body.dataset.tema;
+    const id = { manana: "concentracion", dia: "estres", nublado: "estres", tarde: "estres", noche: "dormir" }[t] || "estres";
+    const frase = {
+      concentracion: "Para empezar el día con la mente clara.",
+      estres: "Una pausa para soltar el estrés.",
+      dormir: "Para dejar el día atrás y descansar.",
+    }[id];
+    return { prog: programaPorId(id), frase };
+  }
+
+  // Dibujo del cielo: sol, nubes, atardecer o luna según el tema (lo decide el CSS).
+  const CIELO = `
+    <svg class="cielo" viewBox="0 0 320 140" aria-hidden="true">
+      <g class="estrellas"><circle cx="40" cy="30" r="1.6"/><circle cx="90" cy="60" r="1.2"/><circle cx="150" cy="22" r="1.4"/>
+        <circle cx="210" cy="50" r="1.1"/><circle cx="280" cy="26" r="1.5"/><circle cx="250" cy="95" r="1"/><circle cx="60" cy="100" r="1"/></g>
+      <g class="sol"><circle cx="250" cy="62" r="30"/><circle class="halo" cx="250" cy="62" r="46"/></g>
+      <g class="luna"><circle cx="252" cy="60" r="28"/><circle class="sombra" cx="266" cy="50" r="24"/></g>
+      <g class="nubes"><path d="M60 98a18 18 0 0 1 34-8 14 14 0 0 1 26 8z"/><path d="M170 74a14 14 0 0 1 26-6 11 11 0 0 1 20 6z"/></g>
+      <path class="colinas" d="M0 140V112c50-18 90-18 140-4s110 10 180-14v46z"/>
+    </svg>`;
+
+  function tarjeta(m) {
+    const dur = m.min.length > 1 ? `${m.min[0]}–${m.min[m.min.length - 1]} min` : `${m.min[0]} min`;
+    return `<a class="tarjeta ${m.grupo}" href="#modo/${m.id}">
+      ${icono(m.icono)}<span class="t-nombre">${esc(m.nombre)}</span><span class="t-min">${dur}</span></a>`;
+  }
+
+  function inicio() {
+    const s = sugerencia();
+    return `
+      <header class="cabecera">
+        <p class="saludo">${saludo()}</p>
+        <a class="boton-ajustes" href="#ajustes" aria-label="Ajustes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>
+        </a>
+      </header>
+      <section class="destacada">
+        ${CIELO}
+        <p class="d-etiqueta">Para este momento</p>
+        <h1>${esc(s.prog.nombre)}</h1>
+        <p class="d-frase">${esc(s.frase)}</p>
+        <a class="boton-grande" href="#programa/${s.prog.id}">Empezar</a>
+      </section>
+      <h2>Programas</h2>
+      <div class="catalogo">${PROGRAMAS.map(tarjetaPrograma).join("")}</div>`;
+  }
+
+  // Tarjeta de un programa: color propio, dibujo y duraciones. "Juntos" ocupa todo el ancho.
+  function tarjetaPrograma(p) {
+    return `<a class="programa c-${p.color}${p.pareja ? " ancha" : ""}" href="#programa/${p.id}">
+      <span class="p-dibujo">${icono(p.icono)}</span>
+      <span class="p-nombre">${esc(p.nombre)}</span>
+      <span class="p-texto">${esc(p.texto)}</span>
+      <span class="p-min">5 · 10 · 20 min${p.pareja ? " · para dos" : ""}</span></a>`;
+  }
+
+  function explorar() {
+    return `
+      <h1 class="titulo">Explorar</h1>
+      <p class="suave intro">Elige un programa. Todos tienen versión de 5, 10 y 20 minutos.</p>
+      <div class="catalogo">${PROGRAMAS.map(tarjetaPrograma).join("")}</div>`;
+  }
+
+  // Ficha de un programa: duración, audio y forma. Recuerda la última elección.
+  function programa(id) {
+    const p = programaPorId(id);
+    if (!p) return explorar();
+    const ult = Almacen.leer("eleccion", {});
+    const dur = ult.dur || 10;
+    const opcion = (nombre, valor, texto, marcado, inactiva = false) =>
+      `<label class="opcion${inactiva ? " inactiva" : ""}"><input type="radio" name="${nombre}" value="${valor}" ${marcado ? "checked" : ""} ${inactiva ? "disabled" : ""}><span>${texto}</span></label>`;
+    return `
+      <a class="volver" href="#explorar">‹ Explorar</a>
+      <section class="ficha c-${p.color}">
+        <span class="p-dibujo">${icono(p.icono)}</span>
+        <h1>${esc(p.nombre)}</h1>
+        <p>${esc(p.texto)}</p>
+      </section>
+      <section class="panel">
+        <fieldset class="opciones"><legend>Duración</legend>
+          ${[5, 10, 20].map((m) => opcion("dur", m, `${m} min`, dur === m)).join("")}</fieldset>
+        <fieldset class="opciones"><legend>Audio</legend>
+          ${opcion("audio", "voz_sonido", "Voz y sonido", !["solo_voz", "solo_sonido"].includes(ult.audio))}
+          ${opcion("audio", "solo_voz", "Solo voz", ult.audio === "solo_voz")}
+          ${opcion("audio", "solo_sonido", "Solo sonido", ult.audio === "solo_sonido")}
+          <small class="aviso-opcion">El volumen de cada sonido se cambia durante la sesión.</small></fieldset>
+        <fieldset class="opciones"><legend>Forma</legend>
+          ${opcion("forma", "solo", "Solo", true)}
+          ${opcion("forma", "pareja", "En pareja · Próximamente", false, true)}</fieldset>
+        <button class="boton-grande" id="empezar-programa" data-programa="${p.id}">Empezar</button>
+      </section>`;
+  }
+
+  function sesiones() {
+    const fila = (m) => `<a class="fila ${m.grupo}" href="#modo/${m.id}">${icono(m.icono)}
+      <span><strong>${esc(m.nombre)}</strong><small>${esc(m.texto)}</small></span>
+      <span class="f-min">${m.min.join(" / ")} min</span></a>`;
+    return `
+      <h1 class="titulo">Sesiones</h1>
+      <h2>A solas</h2>${MODOS.filter((m) => m.grupo === "solo").map(fila).join("")}
+      <h2>En pareja</h2>${MODOS.filter((m) => m.grupo === "pareja").map(fila).join("")}`;
+  }
+
+  function diario() {
+    const hace7 = Date.now() - 7 * 864e5;
+    const semana = registro().filter((r) => r.fecha >= hace7);
+    const n = semana.length;
+    const lista = semana.slice(-10).reverse().map((r) => {
+      const d = new Date(r.fecha).toLocaleDateString("es-ES", { weekday: "long", day: "numeric" });
+      const cambio = r.antes && r.despues ? ` · ${r.antes} → ${r.despues}` : "";
+      return `<li><strong>${esc(programaPorId(r.modo)?.nombre || modoPorId(r.modo)?.nombre || r.modo)}</strong><small>${esc(d)}${cambio}</small>${r.nota ? `<p>${esc(r.nota)}</p>` : ""}</li>`;
+    }).join("");
+    return `
+      <h1 class="titulo">Diario</h1>
+      <section class="panel">
+        <p class="grande">Esta semana: ${n} ${n === 1 ? "sesión" : "sesiones"}</p>
+        <p class="suave">Sin rachas ni metas. Solo un registro para ti.</p>
+      </section>
+      ${lista ? `<ul class="diario">${lista}</ul>` : `<p class="suave centrado">Cuando hagas una sesión, aparecerá aquí cómo estabas antes y después.</p>`}
+      <p class="suave centrado">Todo esto se guarda solo en este móvil.</p>`;
+  }
+
+  const LISTOS = ["ancla", "sesion_completa"];   // sesiones que ya suenan
+
+  function modo(id) {
+    const m = modoPorId(id);
+    if (!m) return inicio();
+    const duraciones = m.min.map((x, i) => `<label class="opcion"><input type="radio" name="dur" value="${x}" ${i === 0 ? "checked" : ""}><span>${x} min</span></label>`).join("");
+    const pareja = m.grupo === "pareja"
+      ? `<fieldset class="opciones"><legend>¿Cómo?</legend>
+          <label class="opcion"><input type="radio" name="como" value="juntos" checked><span>Con mi pareja</span></label>
+          <label class="opcion"><input type="radio" name="como" value="solo"><span>A solas</span></label></fieldset>` : "";
+    return `
+      <a class="volver" href="#inicio">‹ Volver</a>
+      <section class="panel modo">
+        ${icono(m.icono)}
+        <h1>${esc(m.nombre)}</h1>
+        <p>${esc(m.texto)}</p>
+        ${m.min.length > 1 ? `<fieldset class="opciones"><legend>Duración</legend>${duraciones}</fieldset>` : ""}
+        ${pareja}
+        ${LISTOS.includes(m.id)
+          ? `<button class="boton-grande" id="empezar" data-modo="${m.id}">Empezar</button>`
+          : `<button class="boton-grande" disabled>Empezar</button><p class="suave centrado">Esta sesión se activa más adelante.</p>`}
+      </section>`;
+  }
+
+  // Resultado de la última sesión: ¿avanzó el sonido igual que el reloj?
+  function pruebaTexto() {
+    const p = Almacen.leer("prueba", null);
+    if (!p) return "";
+    const forma = p.tecnica === "a" ? "Forma 2" : "Forma 1";
+    const bien = Math.abs(p.desfase) < 1.5;
+    const hora = new Date(p.fecha).toLocaleString("es-ES", { weekday: "short", hour: "2-digit", minute: "2-digit" });
+    return `<div class="resultado ${bien ? "bien" : "mal"}">
+      <strong>Última sesión (${esc(hora)}) · ${forma}</strong>
+      <span>${p.minutos} min sonando, ${Math.floor(p.bloqueadaSeg / 60)} min ${p.bloqueadaSeg % 60} s con la pantalla apagada o fuera de la app.</span>
+      <span>${bien ? "Sin cortes: el sonido avanzó igual que el reloj." : `Se cortó: el sonido se quedó ${Math.abs(p.desfase).toFixed(1)} s por detrás del reloj.`}</span>
+      <small>Diferencia medida: ${p.desfase.toFixed(2)} s</small></div>`;
+  }
+
+  function ajustesPantalla() {
+    const a = ajustes();
+    const temas = ["auto", "manana", "dia", "nublado", "tarde", "noche"].map((t) =>
+      `<option value="${t}" ${a.tema === t ? "selected" : ""}>${t === "auto" ? "Automático (hora y tiempo)" : Tema.NOMBRES[t]}</option>`).join("");
+    return `
+      <a class="volver" href="#inicio">‹ Volver</a>
+      <h1 class="titulo">Ajustes</h1>
+      <section class="panel">
+        <label class="campo">Colores<select id="aj-tema">${temas}</select></label>
+        <label class="interruptor"><input type="checkbox" id="aj-tiempo" ${a.usarTiempo ? "checked" : ""}>
+          <span>Adaptar los colores al tiempo<small>Usa tu ubicación aproximada solo para saber si hace sol o llueve. No se guarda.</small></span></label>
+        <label class="interruptor"><input type="checkbox" id="aj-susurro" ${a.susurro ? "checked" : ""}>
+          <span>Voz más suave al cerrar<small>Las últimas frases de "Soltar y dormir" suenan más bajas.</small></span></label>
+        <label class="interruptor"><input type="checkbox" id="aj-anim" ${a.animaciones ? "checked" : ""}>
+          <span>Animaciones suaves<small>Un fondo que se mueve muy despacio en cada programa. Se queda quieto si tu móvil tiene activado reducir movimiento.</small></span></label>
+      </section>
+      <h2>Prueba con pantalla bloqueada</h2>
+      <section class="panel">
+        <label class="campo">Forma de reproducir el sonido<select id="aj-tecnica">
+          <option value="b" ${a.tecnica === "b" ? "selected" : ""}>Forma 1: pista continua</option>
+          <option value="a" ${a.tecnica === "a" ? "selected" : ""}>Forma 2: mezclador de audio</option></select></label>
+        <p class="suave">Prueba una sesión con cada forma y la pantalla bloqueada. Nos quedaremos con la que no se corte.</p>
+        ${pruebaTexto()}
+      </section>
+      <h2>Voz de la guía</h2>
+      <section class="panel" role="radiogroup" aria-label="Voz de la guía">
+        ${Object.entries(Plan.VOCES).map(([id, n]) => `
+        <div class="voz-fila">
+          <label class="voz-elegir"><input type="radio" name="aj-voz" value="${id}" ${Plan.vozElegida() === id ? "checked" : ""}>
+            <span><strong>${esc(n)}</strong><small>${esc(Plan.DESCRIPCION[id])}${id === "espana_chica" ? " · predeterminada" : ""}</small></span></label>
+          <button class="voz-probar" data-voz="${id}" aria-label="Probar ${esc(n)}">Probar</button>
+        </div>`).join("")}
+        <p class="suave" id="aj-voz-aviso" aria-live="polite"></p>
+      </section>
+      <a class="fila" href="#voces"><span></span><span>Probar voces<small>La misma frase con cada voz, una detrás de otra.</small></span><span class="f-min">›</span></a>`;
+  }
+
+  // "Probar voces": se rellena al abrir (lista en audio/probar_voces/lista.json). No cambia la voz de los programas.
+  function voces() {
+    return `
+      <a class="volver" href="#ajustes">‹ Ajustes</a>
+      <h1 class="titulo">Probar voces</h1>
+      <p class="suave">La misma frase corta con cada voz de la guía. Ponte los auriculares.</p>
+      <button class="boton-grande" id="voces-todas">Escuchar todas</button>
+      <ul class="diario voces" id="voces-lista"><li>Cargando…</li></ul>
+      <p class="suave">La voz de las sesiones se elige en Ajustes → Voz de la guía.</p>`;
+  }
+
+  return { inicio, sesiones, explorar, programa, diario, modo, voces, ajustes: ajustesPantalla };
+})();

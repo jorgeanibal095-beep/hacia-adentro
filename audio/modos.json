@@ -1,0 +1,67 @@
+{
+ "_nota": "Orden de las frases en cada modo. Cada paso es [id de frase, segundos de silencio después]. La app estira o encoge los silencios para cuadrar la duración elegida. 'exhalacion' = frases que deben empezar justo al soltar el aire. 'susurro' = frases de cierre que pueden ir susurradas (interruptor en Ajustes).",
+
+ "exhalacion": ["r6", "an2", "sd2", "vc2", "rj2", "r5", "sd19"],
+ "susurro": ["sd_c1", "sd_c2"],
+
+ "ancla": {
+  "nombre": "Ancla", "minutos": [5], "para": "a solas o en pareja",
+  "pasos": [["an_i1",4],["r1",4],["r2",6],["an1",0],["an2",10],["r4",8],["r5",22],["an3",6],["r6",25],["r7",30],["an4",8],["r8",40],["r9",50],["rc1",8],["an5",4],["rc3",3]]
+ },
+
+ "presencia": {
+  "nombre": "Presencia", "minutos": [3], "para": "a solas",
+  "campana_inicio": true, "campana_final": true,
+  "pasos": [["pr_i1",5],["pr1",12],["pr2",20],["pr3",25],["pr4",25],["pr5",25],["rc2",20],["pr6",3]]
+ },
+
+ "soltar_dormir": {
+  "nombre": "Soltar y dormir", "minutos": [15, 20], "para": "a solas",
+  "voz_mas_lenta": true, "fondo_se_apaga_al_final": true,
+  "pasos": [["sd_i1",5],["sd_i2",6],["sd1",15],["sd2",20],["sd3",20],["sd4",20],["sd5",22],["sd6",22],["sd7",25],["sd8",28],["sd9",28],["sd10",30],["sd11",30],["sd12",32],["sd13",32],["sd14",35],["sd15",35],["sd16",45],["sd17",40],["sd18",45],["sd19",60],["sd20",60],["sd21",60],["sd_c1",40],["sd_c2",60]]
+ },
+
+ "sesion_completa": {
+  "nombre": "Sesión completa", "minutos": [20, 30, 45], "para": "a solas",
+  "_nota_fases": "'peso' = parte del tiempo total que ocupa la fase. Los silencios se reparten dentro de cada fase. En la versión suave (mucha tensión) se quita la fase 'sentido' y su tiempo se reparte entre las demás.",
+  "fases": [
+   {"id":"preparacion","nombre":"Preparación","peso":0.07,"frases":["i1","i2","i3","i4","i5","i6"]},
+   {"id":"respirar","nombre":"Respirar","peso":0.12,"frases":["p1_1","p1_2","p1_3","p1_4","p1_5","p1_6"]},
+   {"id":"cuerpo","nombre":"Cuerpo","peso":0.14,"frases":["p2_1","p2_2","p2_3","p2_4","p2_5","p2_6","p2_7"]},
+   {"id":"mente","nombre":"Mente","peso":0.14,"frases":["p3_1","p3_2","p3_3","p3_4","p3_5","p3_6","p3_7"]},
+   {"id":"entorno","nombre":"Entorno","peso":0.08,"frases":["p4_1","p4_2","p4_3","p4_4"]},
+   {"id":"consciencia","nombre":"Consciencia","peso":0.10,"frases":["p5_1","p5_2","p5_3","p5_4","p5_5","p5_6"]},
+   {"id":"gratitud","nombre":"Gratitud","peso":0.08,"frases":["g_i1","g1","g2","g3","g4"]},
+   {"id":"amor","nombre":"Amor","peso":0.10,"frases":["g5","g6","g7","g8","g9","g10","g11","g12"]},
+   {"id":"sentido","nombre":"Sentido","peso":0.12,"suave_omite":true,"frases":["s_i1","s1","s2","s3","s4","s5","s6","s7","s8","s9","s10","s11","s12"]},
+   {"id":"regreso","nombre":"Regreso","peso":0.05,"frases":["c1","c2","gc1","c3","sc1","c4"],"suave_omite_frases":["sc1"]}
+  ]
+ },
+
+ "respirar_juntos": {
+  "nombre": "Respirar juntos", "minutos": [10], "para": "en pareja",
+  "pasos": [["rj_i1",4],["rj_i2",8],["rj1",6],["rj2",30],["rj3",40],["rj4",45],["rj5",50],["rj6",70],["rj7",60],["rj8",180],["rj_c1",20],["rj_c2",3]]
+ },
+
+ "gratitud_juntos": {
+  "nombre": "Gratitud juntos", "minutos": [10], "para": "en pareja",
+  "pasos": [["gp_i1",6],["gp_i2",5],["gp1",25],["g1",25],["g2",30],["g3",30],["gp2",25],["g9",35],["gp3",30],["gp4",50],["gp5",35],["g8",40],["gp6",45],["g12",90],["gp_c1",15],["gp_c2",3]]
+ },
+
+ "mirarse": {
+  "nombre": "Mirarse en silencio", "minutos": [5], "para": "en pareja",
+  "_nota": "La voz solo habla al inicio y al final. Campana muy suave a mitad del silencio.",
+  "pasos": [["ms_i1",4],["ms_i2",4],["ms_i3",4],["ms_i4",4],["ms_i5",210],["ms_c1",8],["ms_c2",15],["ms_c3",3]]
+ },
+
+ "volver_conectar": {
+  "nombre": "Volver a conectar", "minutos": [15], "para": "en pareja",
+  "_nota": "Primera mitad: calma, cada uno consigo. Segunda mitad (desde vc5): cercanía.",
+  "pasos": [["vc_i1",5],["vc_i2",8],["r3",20],["an2",25],["vc1",25],["vc2",50],["r6",30],["vc3",40],["vc4",60],["vc5",30],["vc12",40],["vc6",40],["vc7",50],["vc13",50],["vc8",50],["vc9",50],["vc10",90],["vc11",80],["vc_c1",10],["vc_c2",3]]
+ },
+
+ "volver_al_cuerpo": {
+  "nombre": "Volver al cuerpo", "segundos": 40, "para": "botón de emergencia en cualquier sesión",
+  "pasos": [["vb1",5],["vb2",6],["vb3",12],["vb4",3]]
+ }
+}

@@ -1,0 +1,293 @@
+// Flujo de una sesión: ¿Cómo estás? → preparar audio → sesión (círculo, voz, pausa, Volver al cuerpo) → ¿Y ahora?
+const Sesion = (() => {
+  const capa = document.createElement("div");
+  capa.id = "sesion"; capa.hidden = true;
+  document.body.appendChild(capa);
+
+  let s = null;           // datos de la sesión en curso
+  let dibujo = null;      // animación del círculo
+  let anim = null;        // animación de fondo del programa (animacion.js)
+  let bloqueo = null;     // "wake lock": mantiene la pantalla encendida mientras suena
+
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const mmss = (seg) => { seg = Math.max(0, Math.ceil(seg)); return `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, "0")}`; };
+
+  function mostrar(html, clase = "") {
+    capa.className = clase; capa.innerHTML = html; capa.hidden = false;
+    document.body.classList.add("en-sesion");
+    document.querySelector('meta[name="theme-color"]').content = clase.includes("s-oscura") ? "#07080F" : "#0B0C18";
+  }
+
+  function cerrar(destino = "#inicio") {
+    cancelAnimationFrame(dibujo); dibujo = null; anim?.quitar(); anim = null;
+    Reproductor.parar(); soltarPantalla();
+    capa.hidden = true; capa.innerHTML = ""; document.body.classList.remove("en-sesion"); Tema.aplicar();
+    s = null;
+    if (location.hash === destino) window.dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = destino;
+  }
+
+  // ---------- 1. ¿Cómo estás? ----------
+  const ESCALA = (pregunta, id) => `
+    <div class="escala" role="group" aria-label="${esc(pregunta)}">
+      ${[1, 2, 3, 4, 5].map((n) => `<button class="nivel" data-nivel="${n}" id="${id}-${n}">${n}</button>`).join("")}
+    </div>
+    <div class="escala-extremos"><span>Mucha tensión</span><span>En calma</span></div>`;
+
+  // Sesión de los modos antiguos (Ancla, Sesión completa).
+  function abrir(modoId, minutos) {
+    const m = modoPorId(modoId);
+    empezarFlujo({ modo: { id: m.id, nombre: m.nombre }, tipo: "modo", minutos, volverA: `#modo/${m.id}` });
+  }
+
+  // Programa de Explorar. Todos (también Dormir) usan la misma pantalla de sesión.
+  function abrirPrograma(progId, minutos, eleccion = {}) {
+    const p = programaPorId(progId);
+    empezarFlujo({ modo: { id: p.id, nombre: p.nombre }, tipo: "programa", minutos, volverA: `#programa/${p.id}`,
+                   audio: eleccion.audio || "voz_sonido" });
+  }
+
+  function empezarFlujo(datos) {
+    s = { ...datos, antes: null, despues: null };
+    const m = s.modo, minutos = s.minutos;
+    mostrar(`
+      <button class="cerrar" aria-label="Salir">✕</button>
+      <div class="s-centro">
+        <p class="s-etiqueta">${esc(m.nombre)} · ${minutos} min</p>
+        <h1>¿Cómo estás ahora?</h1>
+        ${ESCALA("¿Cómo estás ahora?", "antes")}
+        <button class="enlace" id="saltar">Saltar</button>
+      </div>`, "s-pregunta s-calma");
+    capa.querySelector(".cerrar").onclick = () => cerrar(s.volverA);
+    capa.querySelectorAll(".nivel").forEach((b) => b.onclick = () => { s.antes = +b.dataset.nivel; preparar(); });
+    capa.querySelector("#saltar").onclick = () => preparar();
+  }
+
+  // ---------- 2. Preparar (descargar todo antes de empezar) ----------
+  async function preparar() {
+    const datos = await Plan.cargarDatos().catch(() => null);
+    const tieneSuave = s.tipo === "modo" && !!datos?.modos[s.modo.id]?.fases?.some((f) => f.suave_omite);
+    s.suave = s.antes === 1 && tieneSuave;
+    mostrar(`
+      <div class="s-centro">
+        <p class="s-etiqueta">${esc(s.modo.nombre)} · ${s.minutos} min</p>
+        <h1>Preparando el audio…</h1>
+        <div class="barra"><span id="barra"></span></div>
+        <p class="suave">Se guarda en el móvil para que suene sin cortes, aunque se vaya internet.</p>
+      </div>`, "s-pregunta s-calma");
+    try {
+      // Una sola voz para toda la sesión (también "Volver al cuerpo"). Se decide aquí y ya no cambia.
+      const voz = await Plan.fijarVoz(s.tipo, s.modo.id, s.minutos);
+      s.voz = voz.voz;
+      s.avisoVoz = voz.completa ? "" : `La ${Plan.VOCES[voz.elegida]} aún no tiene todos los audios de esta sesión: hoy suena entera con la ${Plan.VOCES[voz.voz]}.`;
+      const plan = s.tipo === "programa" ? await Plan.crearPrograma(s.modo.id, s.minutos)
+                                         : await Plan.crear(s.modo.id, s.minutos, { suave: s.suave });
+      plan.nombre = s.modo.nombre;
+      const volver = await Plan.volverAlCuerpo({ ganancia: plan.gananciaVolver ?? 1 });
+      s.tecnica = ajustes().tecnica;
+      s.sonido = null;
+      s.sinPregunta = !!plan.sinPregunta;    // Dormir: sin pregunta final
+      s.animQuieta = plan.animQuieta;        // Observarte: el anillo se queda quieto desde la frase 25
+      if (s.tipo === "programa") {   // fondo y frecuencia del programa (bloque "Sonido y ritmo")
+        s.sonido = { ...plan.sonido, audio: s.audio, niveles: ganancias() };
+      }
+      await Reproductor.preparar(plan, volver, s.tecnica, (p) => {
+        const b = capa.querySelector("#barra"); if (b) b.style.width = Math.round(p * 100) + "%";
+      }, s.sonido);
+      listo();
+    } catch (e) {
+      console.error(e);
+      mostrar(`
+        <div class="s-centro">
+          <h1>No se ha podido preparar el audio</h1>
+          <p>Comprueba la conexión y vuelve a intentarlo. La sesión no empieza hasta tenerlo todo.</p>
+          <button class="boton-grande" id="reintentar">Volver a intentarlo</button>
+          <button class="enlace" id="salir">Salir</button>
+        </div>`, "s-pregunta s-calma");
+      capa.querySelector("#reintentar").onclick = preparar;
+      capa.querySelector("#salir").onclick = () => cerrar(s.volverA);
+    }
+  }
+
+  function listo() {
+    mostrar(`
+      <button class="cerrar" aria-label="Salir">✕</button>
+      <div class="s-centro">
+        <p class="s-etiqueta">${esc(s.modo.nombre)} · ${s.minutos} min</p>
+        <h1>Todo listo</h1>
+        ${s.suave ? `<p>Hoy haremos una versión más suave.</p>` : ""}
+        ${s.avisoVoz ? `<p class="suave">${esc(s.avisoVoz)}</p>` : ""}
+        ${s.sonido?.binaural?.puntos?.length && s.sonido.audio !== "solo_voz" ? `<p class="aviso-auriculares">Para esta práctica, usa auriculares.</p>` : ""}
+        <p>Busca una postura cómoda.</p>
+        <button class="boton-grande" id="empezar-ya">Empezar</button>
+      </div>`, "s-pregunta s-calma");
+    capa.querySelector(".cerrar").onclick = () => cerrar(s.volverA);
+    capa.querySelector("#empezar-ya").onclick = sonar;   // el toque permite al móvil sonar
+  }
+
+  // ---------- Volumen de voz, fondo y frecuencia (se recuerda para la próxima vez) ----------
+  // Deslizador de 0 a 100; en 70 suena al nivel previsto. Cada capa tiene su botón de silencio.
+  const NIVELES = { voz: 70, fondo: 70, bin: 70, vozMudo: false, fondoMudo: false, binMudo: false };
+  const niveles = () => ({ ...NIVELES, ...Almacen.leer("niveles", {}) });
+  const ganancia = (n, c) => (n[c + "Mudo"] ? 0 : Math.pow(n[c] / 70, 2));
+  const ganancias = () => { const n = niveles(); return { voz: ganancia(n, "voz"), fondo: ganancia(n, "fondo"), bin: ganancia(n, "bin") }; };
+
+  function panelSonido() {
+    const n = niveles(), so = s.sonido;
+    const filas = [];
+    if (!so || so.audio !== "solo_sonido") filas.push(["voz", "Voz", ""]);
+    if (so && so.audio !== "solo_voz") {
+      filas.push(["fondo", so.fondo === "tono" ? "Tono suave" : "Sonido de fondo", ""]);
+      if (so.binaural?.puntos?.length) filas.push(["bin", "Frecuencia binaural", "Solo se nota con auriculares."]);
+    }
+    return `<div class="s-panel" id="panel-sonido" hidden>
+      ${filas.map(([c, nombre, nota]) => `
+        <div class="s-fila">
+          <label for="nivel-${c}">${nombre}${nota ? `<small>${nota}</small>` : ""}</label>
+          <div class="s-ajuste">
+            <input type="range" id="nivel-${c}" data-capa="${c}" min="0" max="100" value="${n[c]}">
+            <button class="s-mudo" data-capa="${c}" aria-pressed="${n[c + "Mudo"]}">${n[c + "Mudo"] ? "Sin sonido" : "Silenciar"}</button>
+          </div>
+        </div>`).join("")}
+      <button class="s-boton" id="cerrar-sonido">Listo</button>
+    </div>`;
+  }
+  function conectarPanel() {
+    const panel = capa.querySelector("#panel-sonido");
+    capa.querySelector("#abrir-sonido").onclick = () => { panel.hidden = !panel.hidden; };
+    capa.querySelector("#cerrar-sonido").onclick = () => { panel.hidden = true; };
+    const aplicar = (c) => { const n = niveles(); Reproductor.nivel(c, ganancia(n, c)); };
+    panel.querySelectorAll("input[type=range]").forEach((r) => r.oninput = () => {
+      const c = r.dataset.capa; Almacen.guardar("niveles", { ...niveles(), [c]: +r.value }); aplicar(c);
+    });
+    panel.querySelectorAll(".s-mudo").forEach((b) => b.onclick = () => {
+      const c = b.dataset.capa, mudo = !niveles()[c + "Mudo"];
+      Almacen.guardar("niveles", { ...niveles(), [c + "Mudo"]: mudo });
+      b.setAttribute("aria-pressed", mudo); b.textContent = mudo ? "Sin sonido" : "Silenciar";
+      aplicar(c);
+    });
+  }
+
+  // ---------- 3. La sesión ----------
+  function sonar() {
+    mostrar(`
+      <button class="s-sonido" id="abrir-sonido">Sonido</button>
+      ${panelSonido()}
+      <p class="s-etiqueta">${esc(s.modo.nombre)}</p>
+      <div class="respira" aria-hidden="true"><div class="circulo" id="circulo"></div></div>
+      <p class="s-fase" id="fase" aria-live="off">&nbsp;</p>
+      <p class="s-tiempo" id="tiempo" aria-label="Tiempo que queda"></p>
+      <button class="seguir-grande" id="seguir-grande" hidden>Seguir</button>
+      <div class="s-controles">
+        <button class="s-boton" id="volver">Volver al cuerpo</button>
+        <button class="s-pausa" id="pausa" aria-label="Pausa">
+          <svg viewBox="0 0 24 24"><path class="i-pausa" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg>
+        </button>
+        <button class="s-boton" id="terminar">Terminar</button>
+      </div>`, "s-oscura");
+    conectarPanel();
+    capa.querySelector("#pausa").onclick = () => Reproductor.estado === "pausa" ? Reproductor.seguir() : Reproductor.pausar();
+    capa.querySelector("#seguir-grande").onclick = (e) => { e.target.hidden = true; Reproductor.recuperar(); };
+    capa.querySelector("#volver").onclick = () => Reproductor.volverAlCuerpo();
+    const fin = (completa) => (s.sinPregunta ? terminarCallado(completa) : despues(completa));
+    capa.querySelector("#terminar").onclick = async () => { await anim?.salir(); fin(false); };
+    s.inicio = Date.now();
+    Reproductor.empezar(() => fin(true), pintarEstado);
+    anim = s.tipo === "programa" ? Animacion.montar(capa, s.modo.id, Reproductor.relojRespiracion, { quietaDesde: s.animQuieta }) : null;
+    mantenerPantalla();
+    pintarEstado();
+    animar();
+  }
+
+  function pintarEstado() {
+    if (!s) return;
+    const pausa = Reproductor.estado === "pausa";
+    capa.classList.toggle("pausada", pausa);
+    const b = capa.querySelector("#pausa");
+    if (b) b.setAttribute("aria-label", pausa ? "Seguir" : "Pausa");
+  }
+
+  function animar() {
+    const circulo = capa.querySelector("#circulo"), fase = capa.querySelector("#fase"), tiempo = capa.querySelector("#tiempo");
+    const paso = () => {
+      if (!s || !circulo.isConnected) return;
+      const reloj = Reproductor.relojRespiracion(), r = Plan.respiracion(reloj);
+      anim?.cuadro(reloj, r.tam, Reproductor.total - Reproductor.posicion(), Reproductor.posicion());
+      circulo.style.transform = `scale(${0.55 + 0.45 * r.tam})`;
+      const volviendo = Reproductor.enVolver();
+      const retomando = Reproductor.retomando();
+      fase.classList.toggle("tenue", retomando);
+      fase.textContent = Reproductor.estado === "pausa" ? "En pausa" : retomando ? "Retomando…" : volviendo ? "Volviendo al cuerpo" : (r.fase === "inhala" ? "Toma aire" : "Suelta el aire");
+      tiempo.textContent = mmss(Reproductor.total - Reproductor.posicion());
+      dibujo = requestAnimationFrame(paso);
+    };
+    dibujo = requestAnimationFrame(paso);
+  }
+
+  // ---------- Pantalla encendida y vuelta a la app ----------
+  async function mantenerPantalla() {
+    try { if ("wakeLock" in navigator && !document.hidden) bloqueo = await navigator.wakeLock.request("screen"); } catch {}
+  }
+  function soltarPantalla() { try { bloqueo?.release(); } catch {} bloqueo = null; }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!s || document.hidden || Reproductor.estado === "parado") return;
+    mantenerPantalla();   // el móvil lo suelta al bloquear: se vuelve a pedir
+    const seguir = capa.querySelector("#seguir-grande");
+    if (seguir) seguir.hidden = !Reproductor.cortado();
+  });
+
+  // ---------- 4. Dormir: sin pregunta final. Se apunta en el diario y se vuelve a Inicio (la pantalla ya puede apagarse). ----------
+  function terminarCallado(completa) {
+    if (!s) return;
+    s.completa = completa;
+    cancelAnimationFrame(dibujo); anim?.quitar(); anim = null;
+    Reproductor.parar(); soltarPantalla();
+    s.medida = Reproductor.medida();
+    registrar("");
+    cerrar("#inicio");
+  }
+
+  // ---------- 4. ¿Y ahora? ----------
+  function despues(completa) {
+    if (!s) return;
+    s.completa = completa;
+    cancelAnimationFrame(dibujo); anim?.quitar(); anim = null;
+    Reproductor.parar(); soltarPantalla();
+    s.medida = Reproductor.medida();
+    mostrar(`
+      <div class="s-centro">
+        <h1>¿Y ahora, cómo estás?</h1>
+        ${ESCALA("¿Y ahora, cómo estás?", "despues")}
+        <label class="campo nota">Si quieres, escribe una nota
+          <textarea id="nota" rows="3" maxlength="500" placeholder="Solo se guarda en este móvil"></textarea></label>
+        <button class="boton-grande" id="guardar">Guardar</button>
+      </div>`, "s-pregunta s-calma");
+    capa.querySelectorAll(".nivel").forEach((b) => b.onclick = () => {
+      s.despues = +b.dataset.nivel;
+      capa.querySelectorAll(".nivel").forEach((x) => x.toggleAttribute("aria-pressed", x === b));
+    });
+    capa.querySelector("#guardar").onclick = guardar;
+  }
+
+  function registrar(nota) {
+    const minutosReales = Math.round((Date.now() - s.inicio) / 60000);
+    if (minutosReales >= 1 || s.completa) {
+      Almacen.guardar("registro", [...registro(), {
+        fecha: Date.now(), modo: s.modo.id, min: s.minutos, antes: s.antes, despues: s.despues, nota, suave: s.suave || undefined,
+      }].slice(-500));
+    }
+    if (s.medida) Almacen.guardar("prueba", { fecha: Date.now(), tecnica: s.tecnica, minutos: minutosReales, completa: s.completa, ...s.medida });
+  }
+
+  function guardar() {
+    registrar(capa.querySelector("#nota").value.trim());
+    mostrar(`
+      <div class="s-centro">
+        <h1>Gracias por darte este tiempo</h1>
+        <button class="boton-grande" id="fin">Ver mi diario</button>
+      </div>`, "s-pregunta s-calma");
+    capa.querySelector("#fin").onclick = () => cerrar("#diario");
+  }
+
+  return { abrir, abrirPrograma };
+})();

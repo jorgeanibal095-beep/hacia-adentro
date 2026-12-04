@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hacia adentro</title>
+  <meta name="description" content="Meditación sencilla, a solas o en pareja.">
+  <meta name="theme-color" content="#14163A">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="iconos/icono-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body data-tema="noche">
+  <div id="cielo" aria-hidden="true"></div>
+
+  <main id="pantalla" tabindex="-1"></main>
+
+  <nav class="pestanas" aria-label="Secciones">
+    <a href="#inicio" data-pestana="inicio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg>
+      <span>Inicio</span>
+    </a>
+    <a href="#explorar" data-pestana="explorar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+      <span>Explorar</span>
+    </a>
+    <a href="#diario" data-pestana="diario">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M9 9h6M9 13h6"/></svg>
+      <span>Diario</span>
+    </a>
+  </nav>
+
+  <script src="js/config.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/almacen.js"></script>
+  <script src="js/tema.js"></script>
+  <script src="js/pantallas.js"></script>
+  <script src="js/plan.js"></script>
+  <script src="js/fondo.js"></script>
+  <script src="js/reproductor.js"></script>
+  <script src="js/animacion.js"></script>
+  <script src="js/sesion.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
