@@ -30,6 +30,24 @@ const Reproductor = (() => {
   let gesto = null;          // En pareja: avisa de lo que se hace en ESTE móvil (pausa, seguir, volver)
   let reanudando = null;     // segundo de la pausa mientras el reloj de audio vuelve a arrancar (al pulsar Seguir)
 
+  // ---------- Tope de volumen ----------
+  // Con la voz al 100 % (unos +6 dB) algunas frases pasarían de 0 dB y sonarían rotas.
+  // Un compresor rápido baja solo los picos que pasan de -3 dB. El compresor sube un poco todo por su cuenta
+  // ("ganancia de compensación"); esa subida se quita después, así que por debajo de -3 dB todo suena igual que antes.
+  // Al final, un tope fijo: nada sale por encima de -1 dB de pico, aunque un pico se escape en el primer milisegundo.
+  const TOPE_DB = -1, UMBRAL_DB = -3, RATIO = 20;
+  function limitador(ctx) {
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = UMBRAL_DB; comp.knee.value = 0; comp.ratio.value = RATIO;
+    comp.attack.value = 0.001; comp.release.value = 0.15;
+    const compensa = ctx.createGain();
+    compensa.gain.value = Math.pow(10, (0.6 * UMBRAL_DB * (1 - 1 / RATIO)) / 20);   // deshace la compensación del compresor
+    const tope = ctx.createWaveShaper(), a = Math.pow(10, TOPE_DB / 20), N = 4097;
+    tope.curve = Float32Array.from({ length: N }, (_, i) => Math.max(-a, Math.min(a, -1 + (2 * i) / (N - 1))));
+    comp.connect(compensa).connect(tope).connect(ctx.destination);
+    return comp;
+  }
+
   // ---------- Descarga (queda guardada en el móvil por el service worker) ----------
   async function descargar(urls, progreso) {
     const unicas = [...new Set(urls)], datos = new Map();
@@ -50,9 +68,10 @@ const Reproductor = (() => {
     const urls = [...plan.items, ...vb.items].map((i) => i.url).concat("audio/silencio.mp3");
     const datos = await descargar(urls, progreso);
     ctx = new AudioContext({ latencyHint: "playback" });
-    vozNivel = ctx.createGain(); vozNivel.connect(ctx.destination);   // volumen de la voz que elige la persona
+    const salida = limitador(ctx);                                    // voz y ambiente pasan por el tope de volumen
+    vozNivel = ctx.createGain(); vozNivel.connect(salida);            // volumen de la voz que elige la persona
     vozG = ctx.createGain(); vozG.connect(vozNivel);                  // curvas suaves de pausa, seguir, etc.
-    ambG = ctx.createGain(); ambG.connect(ctx.destination);           // fondo y frecuencia (con las mismas curvas)
+    ambG = ctx.createGain(); ambG.connect(salida);                    // fondo y frecuencia (con las mismas curvas)
     if (sonido && sonido.audio !== "solo_voz") capas = Fondo.montar(ctx, ambG, { ...sonido, total: plan.total });
     if (sonido?.audio === "solo_sonido") vozNivel.gain.value = 0;
     const n = sonido?.niveles;

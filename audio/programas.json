@@ -78,7 +78,7 @@
     "apagar": 30
    },
    "pausa_media": {
-    "5": 15,
+    "5": 13,
     "10": 16,
     "20": 24
    },
@@ -90,6 +90,8 @@
      "p1_5",
      "p1_7",
      "p1_8",
+     "p1_11",
+     "p1_12",
      "p1_13",
      "p1_14",
      "p1_19",
@@ -191,6 +193,8 @@
      "p1_5",
      "p1_7",
      "p1_8",
+     "p1_11",
+     "p1_12",
      "p1_13",
      "p1_14",
      "p1_19",
@@ -348,13 +352,13 @@
     {
      "id": "p1_11",
      "n": 11,
-     "version": 10,
+     "version": 5,
      "texto": "Ahora vamos a soltar por zonas. Primero apretar un poco, y luego soltar."
     },
     {
      "id": "p1_12",
      "n": 12,
-     "version": 10,
+     "version": 5,
      "texto": "Solo si te resulta cómodo. Si algo molesta, hazlo más suave o sáltatelo."
     },
     {
@@ -1609,7 +1613,7 @@
    },
    "pausa_media": {
     "5": 19,
-    "10": 22,
+    "10": 18,
     "20": 31
    },
    "versiones": {
@@ -1648,6 +1652,7 @@
      "p4_21",
      "p4_23",
      "p4_24",
+     "p4_26",
      "p4_30",
      "p4_31",
      "p4_32",
@@ -1726,6 +1731,7 @@
      "p4_21",
      "p4_23",
      "p4_24",
+     "p4_26",
      "p4_30",
      "p4_31",
      "p4_32",
@@ -1922,7 +1928,7 @@
     {
      "id": "p4_26",
      "n": 26,
-     "version": 20,
+     "version": 10,
      "texto": "No hace falta que las imágenes se relacionen. Deja que cada una aparezca y se vaya."
     },
     {
@@ -2463,7 +2469,7 @@
     "apagar": 30
    },
    "pausa_media": {
-    "5": 15,
+    "5": 13,
     "10": 21,
     "20": 35
    },
@@ -2476,6 +2482,7 @@
      "p6_7",
      "p6_10",
      "p6_12",
+     "p6_13",
      "p6_14",
      "p6_15",
      "p6_22",
@@ -2552,6 +2559,7 @@
      "p6_7",
      "p6_10",
      "p6_12",
+     "p6_13",
      "p6_14",
      "p6_15",
      "p6_22",
@@ -2696,7 +2704,7 @@
     {
      "id": "p6_13",
      "n": 13,
-     "version": 10,
+     "version": 5,
      "texto": "Ahora pensad en esa persona. En cómo es, en lo que aporta a vuestra vida."
     },
     {
@@ -2892,7 +2900,7 @@
     "apagar": 30
    },
    "pausa_media": {
-    "5": 13,
+    "5": 11,
     "10": 17,
     "20": 25
    },
@@ -2905,6 +2913,8 @@
      "p7_8",
      "p7_10",
      "p7_15",
+     "p7_16",
+     "p7_21",
      "p7_22",
      "p7_25",
      "p7_26",
@@ -2998,6 +3008,8 @@
      "p7_8",
      "p7_10",
      "p7_15",
+     "p7_16",
+     "p7_21",
      "p7_22",
      "p7_25",
      "p7_26",
@@ -3176,7 +3188,7 @@
     {
      "id": "p7_16",
      "n": 16,
-     "version": 10,
+     "version": 5,
      "texto": "No tienes que seguirlos ni pararlos. Solo verlos pasar."
     },
     {
@@ -3206,7 +3218,7 @@
     {
      "id": "p7_21",
      "n": 21,
-     "version": 10,
+     "version": 5,
      "texto": "Respiración, cuerpo, pensamientos, emociones. Todo a la vez, sin elegir."
     },
     {

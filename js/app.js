@@ -30,9 +30,16 @@
 
   function conectarAjustes() {
     document.getElementById("aj-tema").onchange = (e) => { guardarAjuste("tema", e.target.value); Tema.aplicar(); };
-    document.getElementById("aj-susurro").onchange = (e) => guardarAjuste("susurro", e.target.checked);
     document.getElementById("aj-tecnica").onchange = (e) => guardarAjuste("tecnica", e.target.value);
     document.getElementById("aj-anim").onchange = (e) => guardarAjuste("animaciones", e.target.checked);
+    // Versión (el nombre de la copia guardada en el móvil). Tocarla 5 veces seguidas muestra la prueba con pantalla bloqueada.
+    const version = document.getElementById("version-app");
+    caches.keys().then((ks) => { const v = ks.find((k) => k.startsWith("ha-v")); if (v) version.textContent = `Hacia adentro · ${v.slice(3)}`; }).catch(() => {});
+    let toques = 0, olvido = null;
+    version.onclick = () => {
+      clearTimeout(olvido); olvido = setTimeout(() => { toques = 0; }, 2000);
+      if (++toques >= 5) { toques = 0; document.getElementById("zona-prueba").hidden = false; }
+    };
     // La voz nueva vale para la próxima sesión. Si aún le faltan audios, se avisa en una línea.
     const avisoVoz = async (id) => {
       const completa = await Plan.vozCompleta(id).catch(() => true);

@@ -4,7 +4,7 @@ const Plan = (() => {
   // Voces de la guía (carpetas en audio/voces/), con nombres genéricos. La elegida se guarda en el móvil.
   const TODAS = { espana_chica: "Voz 1", espana_chico_a: "Voz 2", espana_chico_b: "Voz 3", meribau: "Voz 4", jaid: "Voz 5" };
   const VOCES = Object.fromEntries(Object.entries(TODAS).filter(([id]) => !CONFIG.voces || CONFIG.voces.includes(id)));   // config.js
-  const DESCRIPCION = { espana_chica: "Chica · España", espana_chico_a: "Chico · España", espana_chico_b: "Chico · España",
+  const DESCRIPCION = { espana_chica: "Chica · España", espana_chico_a: "Chico · España · ritmo fluido", espana_chico_b: "Chico · España · más pausada",
                         meribau: "Chica", jaid: "Chico" };
   // Regla: UNA sola voz por sesión, de la primera frase al último clip de "Volver al cuerpo".
   // Es la elegida si tiene todos los audios de esa sesión; si no, la Voz 1 entera (y si tampoco, la Voz 4 entera).
@@ -30,7 +30,7 @@ const Plan = (() => {
   // Frases [carpeta, id] que necesita una sesión, incluidos los clips de "Volver al cuerpo".
   function necesarias(tipo, modoId, minutos, enPareja = false) {
     const vb = datos.modos.volver_al_cuerpo.pasos.map(([id]) => ["volver_al_cuerpo", id]);
-    const dos = enPareja ? [["pareja", "pareja_inicio"], ["pareja", "pareja_final"]] : [];
+    const dos = enPareja ? [["pareja", "pareja_inicio"]] : [];   // "pareja_final" ya no suena (repetía el "Gracias" del programa)
     if (tipo === "programa") return [...programa(modoId).orden[String(minutos)].map((id) => [modoId, id]), ...dos, ...vb];
     const m = datos.modos[modoId];
     const ids = m.pasos ? m.pasos.map(([id]) => id) : m.fases.flatMap((f) => f.frases);
@@ -151,7 +151,7 @@ const Plan = (() => {
   // Duración exacta: se respetan las pausas fijas y el resto se reparte alrededor de la pausa media
   // (todas las pausas medias se multiplican por el mismo factor k; las de rango, sin salirse de su rango).
   function cuadrar(tipos, media, libre) {
-    const valor = (x, k) => (x.media ? Math.max(SILENCIO_MIN, media * k)
+    const valor = (x, k) => (x.media ? Math.min(TOPE_MEDIA, Math.max(SILENCIO_MIN, media * k))
       : x.rango ? Math.min(x.rango[1], Math.max(x.rango[0], media * k)) : x.fijo);
     const variable = (k) => tipos.reduce((s, x) => s + (x.fijo != null ? 0 : valor(x, k)), 0);
     let lo = 0, hi = 50;
@@ -160,19 +160,24 @@ const Plan = (() => {
     return { k, valor: (x) => valor(x, k) };
   }
 
-  // En pareja: "pareja_inicio" antes de la primera frase y "pareja_final" tras la última, DENTRO de la misma
-  // duración exacta (los silencios medios se encogen un poco para hacerles sitio).
-  const PAREJA_TRAS = 2;     // s de silencio tras cada frase de pareja (y entre la última frase y "pareja_final")
-  async function crearPrograma(progId, minutos, { enPareja = false } = {}) {
+  // En pareja: "pareja_inicio" antes de la primera frase, DENTRO de la misma duración exacta
+  // (los silencios medios se encogen un poco para hacerle sitio). El final es el del programa, sin frase de pareja.
+  const PAREJA_TRAS = 2;     // s de silencio tras "pareja_inicio"
+  // "Solo voz": estas frases hablan de las olas o de la lluvia, que no suenan. Se quitan antes de calcular,
+  // así que su tiempo se reparte entre las pausas medias (todas crecen en la misma proporción) sin dejar hueco.
+  // Las pausas fijas, los rangos y los silencios diseñados no cambian. Ninguna pausa media pasa de TOPE_MEDIA.
+  const NOMBRAN_FONDO = new Set(["p1_6", "p1_36", "p1_39", "p2_14", "p3_18", "p3_19", "p3_20", "p3_21", "p6_6"]);
+  const TOPE_MEDIA = 60;     // s: ninguna pausa media pasa de aquí
+  async function crearPrograma(progId, minutos, { enPareja = false, soloVoz = false } = {}) {
     await cargarDatos();
     const p = programa(progId), m = String(minutos), objetivo = minutos * 60;
     const info = (id) => (id.startsWith("pareja_") ? datos.indice.pareja[id] : datos.indice[progId][id]);
     const dur = (id) => info(id).duracion;
-    let ids = p.orden[m], tipos = silencios(p, ids, m);
+    let ids = soloVoz ? p.orden[m].filter((id) => !NOMBRAN_FONDO.has(id)) : p.orden[m];
+    let tipos = silencios(p, ids, m);
     if (enPareja) {
-      const cierre = tipos[tipos.length - 1];
-      tipos = [{ fijo: PAREJA_TRAS }, ...tipos.slice(0, -1), { fijo: PAREJA_TRAS }, cierre];
-      ids = ["pareja_inicio", ...ids, "pareja_final"];
+      tipos = [{ fijo: PAREJA_TRAS }, ...tipos];
+      ids = ["pareja_inicio", ...ids];
     }
     const fijos = tipos.reduce((s, x) => s + (x.fijo || 0), 0);
     const libre = objetivo - ENTRADA - ids.reduce((s, id) => s + dur(id), 0) - fijos;

@@ -1,12 +1,12 @@
 // Guarda la app en el móvil para que abra sin internet.
 // Al cambiar archivos, sube el número de VERSION para que los móviles descarguen lo nuevo.
-const VERSION = "ha-v20";
+const VERSION = "ha-v24";
 // El audio de las sesiones no va en esta lista: se guarda la primera vez que se prepara cada sesión.
 const ARCHIVOS = [
   "./", "index.html", "css/estilos.css", "manifest.webmanifest",
   "js/config.js", "js/datos.js", "js/almacen.js", "js/tema.js", "js/pantallas.js", "js/plan.js", "js/fondo.js", "js/reproductor.js", "js/pareja.js", "js/animacion.js", "js/sesion.js", "js/app.js",
   "audio/modos.json", "audio/programas.json", "audio/silencio.mp3", "audio/voces/espana_chica/indice.json",
-  "iconos/icono.svg", "iconos/icono-192.png", "iconos/icono-512.png",
+  "iconos/icono.svg", "iconos/icono-192.png", "iconos/icono-512.png", "fuentes/newsreader-latin.woff2",
 ];
 
 self.addEventListener("install", (e) => {

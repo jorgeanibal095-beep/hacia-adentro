@@ -81,7 +81,7 @@ const Sesion = (() => {
         <p class="suave" id="sala-error" aria-live="polite"></p>
       </div>`, "s-pregunta s-calma");
     capa.querySelector(".cerrar").onclick = () => cerrar(s.volverA);
-    capa.querySelector("#crear-sala").onclick = () => { Pareja.crear({ prog: s.modo.id, min: s.minutos }, pintarSala); preparar(); };
+    capa.querySelector("#crear-sala").onclick = () => { Pareja.crear({ prog: s.modo.id, min: s.minutos, soloVoz: s.audio === "solo_voz" }, pintarSala); preparar(); };
     capa.querySelector("#unirme").onclick = () => {
       if (!Pareja.unirse(capa.querySelector("#codigo").value, pintarSala)) {
         capa.querySelector("#sala-error").textContent = "Ese código no es válido: son 6 letras o números.";
@@ -109,6 +109,9 @@ const Sesion = (() => {
       clearTimeout(aviso);
       s.modo = { id: p.id, nombre: p.nombre }; s.minutos = otra.min; s.volverA = `#programa/${p.id}`;
       s.vozSala = otra.voz;   // la voz de quien creó la sala (si aquí no está, la Voz 1)
+      // "Solo voz" también lo decide la sala (cambia el horario de las frases). Vale solo para esta sesión:
+      // no toca lo guardado en este móvil. "Solo sonido" sí es personal (el horario es el mismo).
+      if (otra.soloVoz) s.audio = "solo_voz"; else if (s.audio === "solo_voz") s.audio = "voz_sonido";
       Pareja.alCambio(pintarSala);
       preparar();
     });
@@ -121,7 +124,7 @@ const Sesion = (() => {
     // La otra persona no tiene la voz de la sala: los dos pasan a la Voz 1 (se prepara de nuevo el audio aquí).
     if (crea && otra?.voz && otra.voz !== s.voz && !s.preparando && !s.contando) { s.vozSala = otra.voz; preparar(); return; }
     capa.querySelectorAll(".punto").forEach((x) => x.classList.toggle("on", con));
-    const txt = capa.querySelector("#estado-pareja span");
+    const txt = capa.querySelector("#estado-pareja span:not(.punto)");   // el texto, no el punto de presencia
     if (txt) txt.textContent = !con ? (crea ? "Esperando a tu pareja…" : "Sin conexión con tu pareja")
       : crea ? (otra?.listo && otra?.reloj ? "Tu pareja está lista" : "Tu pareja está conectada. Esperando a que esté lista…")
       : (s.listoPareja ? "Esperando a que tu pareja pulse Empezar" : "Conectado con tu pareja");
@@ -137,7 +140,8 @@ const Sesion = (() => {
         ${etiquetaPareja()}
         ${crea ? `<p class="suave s-codigo-tit">Código de la sala</p><p class="s-codigo">${esc(Pareja.codigo)}</p>` : `<h1>Todo listo</h1>`}
         <p class="s-pareja" id="estado-pareja">${punto()}<span></span></p>
-        <p class="suave s-voz">Voz de la sesión: ${esc(Plan.VOCES[s.voz] || s.voz)}, la misma en los dos móviles</p>
+        ${crea ? `<p class="suave s-voz">Voz de la sesión: ${esc(Plan.VOCES[s.voz] || s.voz)}${s.audio === "solo_voz" ? " · Solo voz" : ""}, igual en los dos móviles</p>`
+               : `<p class="suave s-voz">Elegido por la sala: ${esc(Plan.VOCES[s.voz] || s.voz)}${s.audio === "solo_voz" ? " · Solo voz" : ""}</p>`}
         ${s.sonido?.binaural?.puntos?.length && s.sonido.audio !== "solo_voz" ? `<p class="aviso-auriculares">Para esta práctica, usa auriculares.</p>` : ""}
         <p>Busca una postura cómoda.</p>
         ${crea ? `<button class="boton-grande" id="empezar-ya" disabled>Empezar</button>`
@@ -197,7 +201,7 @@ const Sesion = (() => {
       const voz = await Plan.fijarVoz(s.tipo, s.modo.id, s.minutos, s.pareja, s.pareja ? s.vozSala : null);
       s.voz = voz.voz;
       s.avisoVoz = voz.completa ? "" : `La ${Plan.VOCES[voz.elegida]} aún no tiene todos los audios de esta sesión: hoy suena entera con la ${Plan.VOCES[voz.voz]}.`;
-      const plan = s.tipo === "programa" ? await Plan.crearPrograma(s.modo.id, s.minutos, { enPareja: s.pareja })
+      const plan = s.tipo === "programa" ? await Plan.crearPrograma(s.modo.id, s.minutos, { enPareja: s.pareja, soloVoz: s.audio === "solo_voz" })
                                          : await Plan.crear(s.modo.id, s.minutos, { suave: s.suave });
       plan.nombre = s.modo.nombre;
       const volver = await Plan.volverAlCuerpo({ ganancia: plan.gananciaVolver ?? 1 });
@@ -227,6 +231,9 @@ const Sesion = (() => {
     }
   }
 
+  // Qué voz va a sonar (la que de verdad se ha preparado, que puede no ser la elegida si le faltan audios).
+  const vozQueSuena = () => (s.voz && s.audio !== "solo_sonido" ? `<p class="suave">Voz: ${esc(Plan.VOCES[s.voz] || "")} · ${esc(Plan.DESCRIPCION[s.voz] || "")}</p>` : "");
+
   function listo() {
     mostrar(`
       <button class="cerrar" aria-label="Salir">✕</button>
@@ -235,6 +242,7 @@ const Sesion = (() => {
         <h1>Todo listo</h1>
         ${s.suave ? `<p>Hoy haremos una versión más suave.</p>` : ""}
         ${s.avisoVoz ? `<p class="suave">${esc(s.avisoVoz)}</p>` : ""}
+        ${vozQueSuena()}
         ${s.sonido?.binaural?.puntos?.length && s.sonido.audio !== "solo_voz" ? `<p class="aviso-auriculares">Para esta práctica, usa auriculares.</p>` : ""}
         <p>Busca una postura cómoda.</p>
         <button class="boton-grande" id="empezar-ya">Empezar</button>
@@ -264,7 +272,7 @@ const Sesion = (() => {
           <label for="nivel-${c}">${nombre}${nota ? `<small>${nota}</small>` : ""}</label>
           <div class="s-ajuste">
             <input type="range" id="nivel-${c}" data-capa="${c}" min="0" max="100" value="${n[c]}">
-            <button class="s-mudo" data-capa="${c}" aria-pressed="${n[c + "Mudo"]}">${n[c + "Mudo"] ? "Sin sonido" : "Silenciar"}</button>
+            <button class="s-mudo" data-capa="${c}" data-mudo="${n[c + "Mudo"]}">${n[c + "Mudo"] ? "Activar sonido" : "Silenciar"}</button>
           </div>
         </div>`).join("")}
       <button class="s-boton" id="cerrar-sonido">Listo</button>
@@ -281,7 +289,7 @@ const Sesion = (() => {
     panel.querySelectorAll(".s-mudo").forEach((b) => b.onclick = () => {
       const c = b.dataset.capa, mudo = !niveles()[c + "Mudo"];
       Almacen.guardar("niveles", { ...niveles(), [c + "Mudo"]: mudo });
-      b.setAttribute("aria-pressed", mudo); b.textContent = mudo ? "Sin sonido" : "Silenciar";
+      b.dataset.mudo = mudo; b.textContent = mudo ? "Activar sonido" : "Silenciar";   // el texto dice siempre lo que hace el botón
       aplicar(c);
     });
   }
@@ -301,14 +309,25 @@ const Sesion = (() => {
         <button class="s-pausa" id="pausa" aria-label="Pausa">
           <svg viewBox="0 0 24 24"><path class="i-pausa" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg>
         </button>
-        <button class="s-boton" id="terminar">Terminar</button>
+        <button class="s-boton s-terminar" id="terminar" aria-live="polite">Terminar</button>
       </div>`, "s-oscura");
     conectarPanel();
     capa.querySelector("#pausa").onclick = () => Reproductor.estado === "pausa" ? Reproductor.seguir() : Reproductor.pausar();
     capa.querySelector("#seguir-grande").onclick = (e) => { e.target.hidden = true; Reproductor.recuperar(); };
     capa.querySelector("#volver").onclick = () => Reproductor.volverAlCuerpo();
     const fin = (completa) => (s.sinPregunta ? terminarCallado(completa) : despues(completa));
-    capa.querySelector("#terminar").onclick = async () => { await anim?.salir(); fin(false); };
+    // Terminar pide confirmación: el primer toque solo avisa; un segundo toque en 4 s termina. Si no, vuelve a "Terminar".
+    const terminar = capa.querySelector("#terminar");
+    let confirmar = null;
+    terminar.onclick = async () => {
+      if (!confirmar) {
+        terminar.textContent = "Toca otra vez para terminar"; terminar.classList.add("confirmar");
+        confirmar = setTimeout(() => { confirmar = null; terminar.textContent = "Terminar"; terminar.classList.remove("confirmar"); }, 4000);
+        return;
+      }
+      clearTimeout(confirmar); confirmar = null;
+      await anim?.salir(); fin(false);
+    };
     s.inicio = Date.now();
     Reproductor.empezar(() => fin(true), pintarEstado, retraso);
     if (s.pareja) { Pareja.empezarSesion(); Pareja.alCambio(pintarSala); pintarSala(); }

@@ -128,7 +128,7 @@ body[data-sol="1"] .cielo .sol .halo { opacity: .45; }
 
 /* ===== Pestañas de abajo ===== */
 .pestanas {
-  position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 4px;
+  position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 4px;
   padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
   background: var(--fondo); border-top: 1px solid var(--linea); transition: background-color 1.5s ease;
 }
@@ -186,6 +186,9 @@ body.en-sesion .pestanas, body.en-sesion main { display: none; }
 .s-controles { width: 100%; max-width: 440px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .s-boton { flex: 1; min-height: 56px; padding: 10px; border-radius: 999px; border: 1.5px solid #2C2F4E; background: transparent;
   color: #C9CBE8; font: 500 1rem/1.2 inherit; cursor: pointer; }
+/* Terminar: más discreto que "Volver al cuerpo" (sin borde y en gris); al primer toque se marca y pide otro */
+.s-terminar { border-color: transparent; color: #7C7FA6; }
+.s-terminar.confirmar { border-color: #4A4E7A; color: #C9CBE8; }
 .s-pausa { flex: none; width: 76px; height: 76px; border-radius: 50%; border: 0; background: #1C1E36; cursor: pointer; display: grid; place-items: center; }
 .s-pausa svg { width: 30px; height: 30px; fill: none; stroke: #C9CBE8; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .s-pausa .i-play { display: none; fill: #C9CBE8; }
@@ -215,13 +218,12 @@ body.en-sesion .pestanas, body.en-sesion main { display: none; }
 .c-miel   { --tono: #F0B65C; }
 .c-rosa   { --tono: #E58FB4; }
 .c-lavanda { --tono: #A98BE0; }
-.catalogo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.catalogo { display: grid; grid-template-columns: 1fr; gap: 12px; }
 .programa {
-  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 4px; min-height: 168px; padding: 16px;
+  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 4px; min-height: 120px; padding: 16px;
   border-radius: 24px; text-decoration: none; color: var(--texto);
   background: linear-gradient(160deg, color-mix(in srgb, var(--tono) 38%, var(--tarjeta)) 0%, color-mix(in srgb, var(--tono) 12%, var(--tarjeta)) 100%);
 }
-.programa.ancha { grid-column: 1 / -1; min-height: 120px; }
 .programa::after { /* círculo suave decorativo */
   content: ""; position: absolute; right: -28px; top: -28px; width: 110px; height: 110px; border-radius: 50%;
   background: color-mix(in srgb, var(--tono) 30%, transparent);
@@ -243,7 +245,6 @@ body.en-sesion .pestanas, body.en-sesion main { display: none; }
 .ficha .p-dibujo .icono { width: 34px; height: 34px; }
 .opcion.inactiva span { opacity: .45; cursor: default; border-style: dashed; }
 .aviso-opcion { display: block; width: 100%; color: var(--suave); font-size: .95rem; }
-.catalogo .programa:nth-child(5), .catalogo .programa:nth-child(7) { grid-column: 1 / -1; min-height: 120px; }
 
 /* ===== Probar voces ===== */
 .voces { margin-top: 18px; }
@@ -277,7 +278,7 @@ body.en-sesion .pestanas, body.en-sesion main { display: none; }
 .s-ajuste input[type=range] { flex: 1; min-height: 44px; accent-color: #A891F0; }
 .s-mudo { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #2C2F4E; background: transparent;
   color: #C9CBE8; font: 500 .95rem/1 inherit; cursor: pointer; }
-.s-mudo[aria-pressed="true"] { background: #2C2F4E; color: #A891F0; }
+.s-mudo[data-mudo="true"] { background: #2C2F4E; color: #A891F0; }
 .s-panel .s-boton { flex: none; }
 
 /* Animación de fondo de cada programa (animacion.js): detrás de todo, sin recibir toques */
@@ -299,3 +300,101 @@ body.en-sesion .pestanas, body.en-sesion main { display: none; }
 .s-unirse input { font: inherit; font-size: 1.3rem; letter-spacing: .25em; text-transform: uppercase; text-align: center; padding: 12px; border-radius: 14px; border: 2px solid var(--linea); background: var(--tarjeta2); color: var(--texto); }
 .boton-grande[hidden] { display: none; }
 .s-voz { font-size: .85rem; margin: 2px 0 8px; }
+
+/* ===== Inicio y Explorar: aspecto calmado =====
+   Lo de Inicio va bajo "#pantalla:has(> .cabecera)": la cabecera solo existe en Inicio.
+   Lo compartido (letra y tarjetas de programas) va bajo "#pantalla:has(> .catalogo)": la lista de
+   programas solo está en Inicio y Explorar. Nada de esto toca la ficha de un programa ni la sesión. */
+@font-face {
+  font-family: "Newsreader"; font-style: normal; font-weight: 300 500; font-display: swap;
+  src: url("../fuentes/newsreader-latin.woff2") format("woff2");
+}
+#pantalla:has(> .catalogo) {
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --tenue: color-mix(in srgb, var(--suave) 82%, var(--fondo));
+}
+#pantalla:has(> .cabecera) { padding-top: max(36px, env(safe-area-inset-top)); }
+
+/* Explorar: título y frase con la misma letra que el saludo y la frase de Inicio */
+#pantalla:has(> .catalogo) > .titulo {
+  margin: 8px 6px 14px; font: 300 2.5rem/1.05 var(--serif); font-variation-settings: "opsz" 72;
+  letter-spacing: -0.015em; color: var(--texto);
+}
+#pantalla:has(> .catalogo) > .intro {
+  max-width: 34ch; margin: 0 6px 22px; font: 400 1.15rem/1.5 var(--serif); font-variation-settings: "opsz" 18;
+  color: var(--suave);
+}
+
+/* Saludo: la primera frase de la app, dicha en voz baja */
+#pantalla:has(> .cabecera) .cabecera { align-items: flex-start; padding: 0 6px; }
+#pantalla:has(> .cabecera) .saludo {
+  margin: 0; font: 300 2.5rem/1.05 var(--serif); font-variation-settings: "opsz" 72;
+  letter-spacing: -0.015em; color: var(--texto);
+}
+#pantalla:has(> .cabecera) .boton-ajustes { margin: -6px -10px 0 0; }
+#pantalla:has(> .cabecera) .boton-ajustes svg { stroke: var(--tenue); stroke-width: 1.3; }
+
+/* Destacada: sin caja ni sombra; el cielo es un horizonte abierto de borde a borde */
+#pantalla:has(> .cabecera) .destacada {
+  margin: 18px -16px 0; padding: 151px 22px 8px; border-radius: 0;
+  background: none; box-shadow: none; overflow: visible;
+}
+#pantalla:has(> .cabecera) .destacada .cielo {
+  height: 165px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 70%, transparent 100%);
+}
+#pantalla:has(> .cabecera) .cielo .colinas { opacity: .45; }
+#pantalla:has(> .cabecera) .cielo .luna .sombra { fill: var(--fondo); }
+/* El halo del sol y de la luna respira despacio: 4 s al tomar aire, 6 s al soltarlo, como las sesiones */
+#pantalla:has(> .cabecera) .cielo .halo { transform-box: fill-box; transform-origin: center; animation: respirar-halo 10s ease-in-out infinite; }
+#pantalla:has(> .cabecera) .cielo .luna circle:first-child { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--astro) 45%, transparent)); }
+@keyframes respirar-halo {
+  0%   { transform: scale(.82); opacity: .12; }
+  40%  { transform: scale(1.08); opacity: .34; }
+  100% { transform: scale(.82); opacity: .12; }
+}
+
+#pantalla:has(> .cabecera) .d-etiqueta { color: var(--tenue); font-size: .95rem; letter-spacing: .01em; }
+#pantalla:has(> .cabecera) .destacada h1 {
+  margin: 6px 0 10px; font: 300 2.9rem/1 var(--serif); font-variation-settings: "opsz" 72;
+  letter-spacing: -0.02em; text-wrap: balance;
+}
+#pantalla:has(> .cabecera) .d-frase {
+  max-width: 30ch; margin: 0 0 30px; font: 400 1.2rem/1.5 var(--serif); font-variation-settings: "opsz" 18;
+  color: var(--suave);
+}
+#pantalla:has(> .cabecera) .boton-grande {
+  display: inline-block; width: auto; min-width: 168px; padding: 17px 40px;
+  font: 500 1.1rem/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .02em;
+  background: color-mix(in srgb, var(--boton) 88%, var(--fondo));
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--boton) 16%, transparent);
+  transition: box-shadow .6s ease, background-color .6s ease;
+}
+#pantalla:has(> .cabecera) .boton-grande:hover,
+#pantalla:has(> .cabecera) .boton-grande:focus-visible { box-shadow: 0 0 0 14px color-mix(in srgb, var(--boton) 22%, transparent); }
+
+/* Programas: un índice tranquilo, sin degradados fuertes ni adornos */
+#pantalla:has(> .cabecera) > h2 {
+  margin: 64px 6px 18px; font: 400 1.5rem/1.2 var(--serif); font-variation-settings: "opsz" 36;
+  letter-spacing: -0.01em; color: var(--texto);
+}
+#pantalla:has(> .catalogo) .catalogo { gap: 10px; }
+#pantalla:has(> .catalogo) .programa {
+  gap: 6px; min-height: 128px; padding: 18px 18px 16px; border-radius: 20px;
+  background: color-mix(in srgb, var(--tono) 13%, var(--tarjeta));
+  border: 1px solid color-mix(in srgb, var(--tono) 22%, transparent);
+  transition: background-color .5s ease;
+}
+#pantalla:has(> .catalogo) .programa:hover { background: color-mix(in srgb, var(--tono) 20%, var(--tarjeta)); }
+#pantalla:has(> .catalogo) .programa::after { display: none; }
+#pantalla:has(> .catalogo) .p-dibujo { width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--tono) 18%, transparent); }
+#pantalla:has(> .catalogo) .p-dibujo .icono { width: 24px; height: 24px; stroke-width: 1.4; }
+#pantalla:has(> .catalogo) .p-nombre { font: 450 1.3rem/1.15 var(--serif); font-variation-settings: "opsz" 24; letter-spacing: -0.01em; }
+#pantalla:has(> .catalogo) .p-texto { font-size: .92rem; line-height: 1.45; }
+#pantalla:has(> .catalogo) .p-min { color: var(--tenue); font-size: .85rem; margin-top: 2px; }
+
+@media (max-width: 360px) {
+  #pantalla:has(> .cabecera) .saludo, #pantalla:has(> .catalogo) > .titulo { font-size: 2.1rem; }
+  #pantalla:has(> .cabecera) .destacada h1 { font-size: 2.4rem; }
+}

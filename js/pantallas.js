@@ -42,12 +42,11 @@ const Pantallas = (() => {
       <header class="cabecera">
         <p class="saludo">${saludo()}</p>
         <a class="boton-ajustes" href="#ajustes" aria-label="Ajustes">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path stroke-linejoin="round" d="M9.9 5.1 L10.4 2.5 L13.6 2.5 L14.1 5.1 L15.4 5.6 L17.5 4.2 L19.8 6.5 L18.4 8.6 L18.9 9.9 L21.5 10.4 L21.5 13.6 L18.9 14.1 L18.4 15.4 L19.8 17.5 L17.5 19.8 L15.4 18.4 L14.1 18.9 L13.6 21.5 L10.4 21.5 L9.9 18.9 L8.6 18.4 L6.5 19.8 L4.2 17.5 L5.6 15.4 L5.1 14.1 L2.5 13.6 L2.5 10.4 L5.1 9.9 L5.6 8.6 L4.2 6.5 L6.5 4.2 L8.6 5.6Z"/></svg>
         </a>
       </header>
       <section class="destacada">
         ${CIELO}
-        <p class="d-etiqueta">Para este momento</p>
         <h1>${esc(s.prog.nombre)}</h1>
         <p class="d-frase">${esc(s.frase)}</p>
         <a class="boton-grande" href="#programa/${s.prog.id}">Empezar</a>
@@ -56,13 +55,13 @@ const Pantallas = (() => {
       <div class="catalogo">${PROGRAMAS.map(tarjetaPrograma).join("")}</div>`;
   }
 
-  // Tarjeta de un programa: color propio, dibujo y duraciones. "Juntos" ocupa todo el ancho.
+  // Tarjeta de un programa: color propio y dibujo. Todas a lo ancho, iguales; "Juntos" lleva además "para dos".
   function tarjetaPrograma(p) {
-    return `<a class="programa c-${p.color}${p.pareja ? " ancha" : ""}" href="#programa/${p.id}">
+    return `<a class="programa c-${p.color}" href="#programa/${p.id}">
       <span class="p-dibujo">${icono(p.icono)}</span>
       <span class="p-nombre">${esc(p.nombre)}</span>
-      <span class="p-texto">${esc(p.texto)}</span>
-      <span class="p-min">5 · 10 · 20 min${p.pareja ? " · para dos" : ""}</span></a>`;
+      <span class="p-texto">${esc(p.texto)}</span>${p.pareja ? `
+      <span class="p-min">para dos</span>` : ""}</a>`;
   }
 
   function explorar() {
@@ -181,11 +180,10 @@ const Pantallas = (() => {
         <label class="campo">Colores<select id="aj-tema">${temas}</select></label>
         <label class="interruptor"><input type="checkbox" id="aj-tiempo" ${a.usarTiempo ? "checked" : ""}>
           <span>Adaptar los colores al tiempo<small>Usa tu ubicación aproximada solo para saber si hace sol o llueve. No se guarda.</small></span></label>
-        <label class="interruptor"><input type="checkbox" id="aj-susurro" ${a.susurro ? "checked" : ""}>
-          <span>Voz más suave al cerrar<small>Las últimas frases de "Soltar y dormir" suenan más bajas.</small></span></label>
         <label class="interruptor"><input type="checkbox" id="aj-anim" ${a.animaciones ? "checked" : ""}>
           <span>Animaciones suaves<small>Un fondo que se mueve muy despacio en cada programa. Se queda quieto si tu móvil tiene activado reducir movimiento.</small></span></label>
       </section>
+      <div id="zona-prueba" hidden>   <!-- herramienta de pruebas: sale al tocar 5 veces la versión, abajo -->
       <h2>Prueba con pantalla bloqueada</h2>
       <section class="panel">
         <label class="campo">Forma de reproducir el sonido<select id="aj-tecnica">
@@ -194,6 +192,7 @@ const Pantallas = (() => {
         <p class="suave">Prueba una sesión con cada forma y la pantalla bloqueada. Nos quedaremos con la que no se corte.</p>
         ${pruebaTexto()}
       </section>
+      </div>
       <h2>Voz de la guía</h2>
       <section class="panel" role="radiogroup" aria-label="Voz de la guía">
         ${Object.entries(Plan.VOCES).map(([id, n]) => `
@@ -204,7 +203,8 @@ const Pantallas = (() => {
         </div>`).join("")}
         <p class="suave" id="aj-voz-aviso" aria-live="polite"></p>
       </section>
-      <a class="fila" href="#voces"><span></span><span>Probar voces<small>La misma frase con cada voz, una detrás de otra.</small></span><span class="f-min">›</span></a>`;
+      <a class="fila" href="#voces"><span></span><span>Probar voces<small>La misma frase con cada voz, una detrás de otra.</small></span><span class="f-min">›</span></a>
+      <p class="suave centrado" id="version-app">Hacia adentro</p>`;
   }
 
   // "Probar voces": se rellena al abrir (lista en audio/probar_voces/lista.json). No cambia la voz de los programas.
