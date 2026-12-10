@@ -72,10 +72,13 @@ const Pantallas = (() => {
   }
 
   // Ficha de un programa: duración, audio y forma. Recuerda la última elección.
+  // "Antes de empezar": foto del programa a pantalla completa (escena.js). Mismas opciones que antes
+  // (duración, audio y forma), con los mismos nombres: app.js las lee igual al pulsar Empezar.
   function programa(id) {
     const p = programaPorId(id);
     if (!p) return explorar();
     const ult = Almacen.leer("eleccion", {});
+    if (Escena.porId(id)) return Escena.antes(id, { dur: [5, 10, 20].includes(ult.dur) ? ult.dur : 10, audio: ult.audio, forma: ult.forma });
     const dur = ult.dur || 10;
     const opcion = (nombre, valor, texto, marcado, inactiva = false) =>
       `<label class="opcion${inactiva ? " inactiva" : ""}"><input type="radio" name="${nombre}" value="${valor}" ${marcado ? "checked" : ""} ${inactiva ? "disabled" : ""}><span>${texto}</span></label>`;
@@ -195,16 +198,37 @@ const Pantallas = (() => {
       </div>
       <h2>Voz de la guía</h2>
       <section class="panel" role="radiogroup" aria-label="Voz de la guía">
-        ${Object.entries(Plan.VOCES).map(([id, n]) => `
+        ${Object.entries(Plan.VOCES).filter(([id]) => id !== VozPrivada.VOZ || VozPrivada.activa()).map(([id, n]) => `
         <div class="voz-fila">
           <label class="voz-elegir"><input type="radio" name="aj-voz" value="${id}" ${Plan.vozElegida() === id ? "checked" : ""}>
-            <span><strong>${esc(n)}</strong><small>${esc(Plan.DESCRIPCION[id])}${id === "espana_chica" ? " · predeterminada" : ""}</small></span></label>
+            <span><strong>${esc(n)}</strong><small>${esc(Plan.DESCRIPCION[id])}${id === "espana_chica" ? " · predeterminada" : ""}</small>${id === "carmen" ? "<small>Voz: ElevenLabs</small>" : ""}</span></label>
           <button class="voz-probar" data-voz="${id}" aria-label="Probar ${esc(n)}">Probar</button>
         </div>`).join("")}
         <p class="suave" id="aj-voz-aviso" aria-live="polite"></p>
       </section>
+      ${Plan.VOCES[VozPrivada.VOZ] ? panelVozPrivada() : ""}
       <a class="fila" href="#voces"><span></span><span>Probar voces<small>La misma frase con cada voz, una detrás de otra.</small></span><span class="f-min">›</span></a>
       <p class="suave centrado" id="version-app">Hacia adentro</p>`;
+  }
+
+  // Voz Carmen (privada): entrar con la cuenta una vez descarga sus audios a este móvil; cerrar sesión los borra.
+  function panelVozPrivada() {
+    const e = VozPrivada.estado();
+    return `
+      <h2>Voz Carmen</h2>
+      <section class="panel" id="vp-panel">
+        ${e ? `
+        <p>Carmen está guardada en este móvil (${e.audios} audios) y suena sin conexión.<small class="suave"> Cuenta: ${esc(e.email)}</small></p>
+        <p class="suave">Ya puedes elegirla arriba como Voz 6. Suena en Juntos, Dormir y Ansiedad.</p>
+        <button class="boton-grande" id="vp-salir">Cerrar sesión y borrar la voz de este móvil</button>` : `
+        <p class="suave">Voz privada. Entra con tu cuenta una vez: se descarga en este móvil (unos 3 MB) y después suena sin conexión.</p>
+        <form id="vp-form" class="vp-form">
+          <label class="campo">Correo<input type="email" id="vp-correo" autocomplete="username" required></label>
+          <label class="campo">Contraseña<input type="password" id="vp-clave" autocomplete="current-password" required></label>
+          <button class="boton-grande" id="vp-entrar" type="submit">Entrar y descargar</button>
+        </form>`}
+        <p class="suave" id="vp-estado" aria-live="polite"></p>
+      </section>`;
   }
 
   // "Probar voces": se rellena al abrir (lista en audio/probar_voces/lista.json). No cambia la voz de los programas.

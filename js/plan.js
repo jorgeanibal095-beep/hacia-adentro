@@ -2,14 +2,19 @@
 // Todo el horario se decide antes de empezar; el reproductor solo lo sigue.
 const Plan = (() => {
   // Voces de la guía (carpetas en audio/voces/), con nombres genéricos. La elegida se guarda en el móvil.
-  const TODAS = { espana_chica: "Voz 1", espana_chico_a: "Voz 2", espana_chico_b: "Voz 3", meribau: "Voz 4", jaid: "Voz 5" };
+  const TODAS = { espana_chica: "Voz 1", espana_chico_a: "Voz 2", espana_chico_b: "Voz 3", meribau: "Voz 4", jaid: "Voz 5", carmen: "Voz 6" };
   const VOCES = Object.fromEntries(Object.entries(TODAS).filter(([id]) => !CONFIG.voces || CONFIG.voces.includes(id)));   // config.js
   const DESCRIPCION = { espana_chica: "Chica · España", espana_chico_a: "Chico · España · ritmo fluido", espana_chico_b: "Chico · España · más pausada",
-                        meribau: "Chica", jaid: "Chico" };
+                        meribau: "Chica", jaid: "Chico", carmen: "Chica · España · solo en Juntos, Dormir y Ansiedad" };
+  // Voces que solo existen en algunos programas (Voz 6, ElevenLabs, uso personal). En los demás programas
+  // no cuenta como elegida: la sesión suena con la Voz 1, sin aviso.
+  const SOLO_EN = { carmen: ["juntos", "dormir", "ansiedad"] };
+  const valeAqui = (voz, tipo, modoId) => !SOLO_EN[voz] || (tipo === "programa" && SOLO_EN[voz].includes(modoId));
   // Regla: UNA sola voz por sesión, de la primera frase al último clip de "Volver al cuerpo".
   // Es la elegida si tiene todos los audios de esa sesión; si no, la Voz 1 entera (y si tampoco, la Voz 4 entera).
   const RESERVAS = ["espana_chica", "meribau"].filter((v) => VOCES[v]);
-  const vozElegida = () => (VOCES[ajustes().vozGuia] ? ajustes().vozGuia : "espana_chica");
+  // La Voz 6 (Carmen) solo cuenta si sus audios privados están en este móvil (js/vozprivada.js); si no, la Voz 1.
+  const vozElegida = () => { const v = ajustes().vozGuia; return VOCES[v] && (v !== "carmen" || VozPrivada.activa()) ? v : "espana_chica"; };
   const RESPIRA = { inhala: 4, exhala: 6 };    // el círculo y las frases de exhalación usan este ritmo
   const CICLO = RESPIRA.inhala + RESPIRA.exhala;
   const SILENCIO_MIN = 2;                      // nunca menos de 2 s entre frases
@@ -43,8 +48,9 @@ const Plan = (() => {
   // forzada (En pareja): la voz de la sala; si este móvil no la tiene completa, la Voz 1.
   async function fijarVoz(tipo, modoId, minutos, enPareja = false, forzada = null) {
     await cargarDatos();
-    const elegida = forzada || vozElegida();
-    const candidatas = forzada ? [...new Set([forzada, "espana_chica"])].filter((v) => VOCES[v]) : [...new Set([elegida, ...RESERVAS])];
+    let elegida = forzada || vozElegida();
+    if (!valeAqui(elegida, tipo, modoId)) elegida = "espana_chica";
+    const candidatas = forzada ? [...new Set([elegida, "espana_chica"])].filter((v) => VOCES[v]) : [...new Set([elegida, ...RESERVAS])];
     const indices = await Promise.all(candidatas.map(leerIndice));
     const lista = necesarias(tipo, modoId, minutos, enPareja);
     const k = candidatas.findIndex((_, i) => tieneTodo(indices[i], lista));
@@ -63,7 +69,7 @@ const Plan = (() => {
   async function vozCompleta(voz) {
     await cargarDatos();
     const ind = await leerIndice(voz);
-    return datos.programas.programas.every((p) => tieneTodo(ind, necesarias("programa", p.id, 20)));
+    return datos.programas.programas.filter((p) => valeAqui(voz, "programa", p.id)).every((p) => tieneTodo(ind, necesarias("programa", p.id, 20)));
   }
 
   const url = (archivo) => `audio/voces/${archivo}`;
@@ -230,8 +236,9 @@ const Plan = (() => {
   // ¿Inhalando o exhalando en el segundo t? Devuelve 0..1 de tamaño del círculo y la fase.
   function respiracion(t) {
     const f = ((t % CICLO) + CICLO) % CICLO;
-    if (f < RESPIRA.inhala) return { fase: "inhala", tam: suave01(f / RESPIRA.inhala) };
-    return { fase: "exhala", tam: 1 - suave01((f - RESPIRA.inhala) / RESPIRA.exhala) };
+    // p = 0..1 dentro de la fase (la pantalla de cada programa suelta las hojas de Estrés al soltar el aire)
+    if (f < RESPIRA.inhala) return { fase: "inhala", tam: suave01(f / RESPIRA.inhala), p: f / RESPIRA.inhala };
+    return { fase: "exhala", tam: 1 - suave01((f - RESPIRA.inhala) / RESPIRA.exhala), p: (f - RESPIRA.inhala) / RESPIRA.exhala };
   }
   const suave01 = (x) => 0.5 - Math.cos(Math.PI * x) / 2;
 

@@ -72,7 +72,9 @@ const Reproductor = (() => {
     vozNivel = ctx.createGain(); vozNivel.connect(salida);            // volumen de la voz que elige la persona
     vozG = ctx.createGain(); vozG.connect(vozNivel);                  // curvas suaves de pausa, seguir, etc.
     ambG = ctx.createGain(); ambG.connect(salida);                    // fondo y frecuencia (con las mismas curvas)
-    if (sonido && sonido.audio !== "solo_voz") capas = Fondo.montar(ctx, ambG, { ...sonido, total: plan.total });
+    // Fondo en MP3 del programa (si se descargó): se descodifica aquí, antes de empezar. Si falla, el fondo de siempre.
+    const bufferMp3 = sonido?.mp3 ? await Fondo.prepararMp3(ctx, sonido.mp3).catch(() => null) : null;
+    if (sonido && sonido.audio !== "solo_voz") capas = Fondo.montar(ctx, ambG, { ...sonido, bufferMp3, total: plan.total });
     if (sonido?.audio === "solo_sonido") vozNivel.gain.value = 0;
     const n = sonido?.niveles;
     if (n) { if (sonido.audio !== "solo_sonido") vozNivel.gain.value = n.voz; capas?.nivel("fondo", n.fondo); capas?.nivel("bin", n.bin); }

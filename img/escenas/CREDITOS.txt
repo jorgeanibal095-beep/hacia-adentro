@@ -1,0 +1,13 @@
+Origen de las fotos de fondo de cada programa (app/img/escenas/)
+
+estres         ElevenLabs: imagen generada para este proyecto
+ansiedad       ElevenLabs: imagen generada para este proyecto
+concentracion  ElevenLabs: imagen generada para este proyecto
+dormir         Unsplash, foto photo-1519734461761-b5965072e4b2
+gratitud       Unsplash, foto photo-1524349727032-770c6ddefc7c  (saturación 72 %, brillo 96 %)
+juntos         Unsplash, foto photo-1426543881949-cbd9a76740a4  (saturación 85 %)
+observarte     Unsplash, foto photo-1609523235355-82f40b23a6f2
+
+Licencia de Unsplash: uso gratuito, no exige citar al autor.
+Cada foto tiene: <id>.jpg (respaldo), <id>-720.webp (tarjeta) y <id>-1080.webp (pantalla completa), calidad 75.
+En la WebP, el número es el lado corto como máximo (nunca se amplía).

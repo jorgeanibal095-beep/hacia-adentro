@@ -121,6 +121,8 @@ body[data-sol="1"] .cielo .sol .halo { opacity: .45; }
 .opcion input:checked + span { border-color: var(--acento); background: var(--tarjeta2); }
 .opcion input:focus-visible + span { outline: 3px solid var(--acento); }
 .campo { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.campo input { font: inherit; padding: 12px; min-height: 48px; box-sizing: border-box; border-radius: 14px; border: 2px solid var(--linea); background: var(--tarjeta2); color: var(--texto); }
+.vp-form { margin: 12px 0 4px; }
 .campo select { font: inherit; padding: 12px; border-radius: 14px; border: 2px solid var(--linea); background: var(--tarjeta2); color: var(--texto); }
 .interruptor { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--linea); cursor: pointer; }
 .interruptor input { width: 24px; height: 24px; margin-top: 2px; accent-color: var(--acento); flex: none; }
@@ -398,3 +400,118 @@ body.en-sesion .pestanas, body.en-sesion main { display: none; }
   #pantalla:has(> .cabecera) .saludo, #pantalla:has(> .catalogo) > .titulo { font-size: 2.1rem; }
   #pantalla:has(> .cabecera) .destacada h1 { font-size: 2.4rem; }
 }
+/* ===== Pantalla de meditación de cada programa (escena.js): antes, durante y al terminar =====
+   Foto a pantalla completa con su escena suave encima; color de cada programa en --acc.
+   Solo se animan transform y opacity. Con "reducir movimiento", todo quieto (regla general de arriba). */
+.esc { --crema: #F4EBDD; --crema2: #E6DFD3; --serif: "Newsreader", "Iowan Old Style", Georgia, serif; color: var(--crema); }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body.en-escena { background: #0C0F1A; }
+body.en-escena .pestanas { display: none; }
+body.en-escena main { max-width: none; padding: 0; }
+
+.esc-fondo { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #0B1020; pointer-events: none; }
+.esc-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.esc-capa { position: absolute; inset: 0; width: 100%; height: 100%; }
+.esc-deg-arriba { position: absolute; left: 0; right: 0; top: 0; height: 150px; background: linear-gradient(180deg, rgba(6,8,16,.6), rgba(6,8,16,0)); }
+.esc-deg-abajo { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: linear-gradient(180deg, rgba(6,8,16,0) 0%, rgba(6,8,16,.8) 62%); transition: opacity 1.6s ease; }
+.esc-final { position: absolute; inset: 0; opacity: 0; background: radial-gradient(120% 70% at 50% 35%, var(--acc) 0%, rgba(0,0,0,0) 70%); transition: opacity 1.6s ease; }
+.esc-arriba, .esc-cuerpo, .esc-centro, .esc-tarjeta, .esc-fin, .esc-pie { position: relative; z-index: 1; }
+
+/* Escena: movimientos lentos que no dependen de la respiración */
+.e-niebla { animation: e-deriva 16s ease-in-out infinite alternate; }
+.e-niebla2 { animation: e-deriva 22s ease-in-out infinite alternate-reverse; }
+.e-brillo { animation: e-brilla 4s ease-in-out infinite; }
+.e-luz { animation: e-luz 7s ease-in-out infinite; }
+.e-fugaz { animation: e-fugaz 11s ease-in infinite; }
+.e-ola { animation: e-ola 9s linear infinite; }
+.e-mota { animation: e-mota 8s ease-out infinite; }
+@keyframes e-deriva { from { transform: translateX(-35px); } to { transform: translateX(35px); } }
+@keyframes e-brilla { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+@keyframes e-luz { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+@keyframes e-fugaz { 0%, 86% { transform: translate(0, 0); opacity: 0; } 88% { opacity: 1; } 100% { transform: translate(-130px, 70px); opacity: 0; } }
+@keyframes e-ola { from { transform: translateX(0); } to { transform: translateX(-30px); } }
+@keyframes e-mota { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(-130px); opacity: 0; } }
+.esc-sin-anim .esc-capa * { animation: none !important; }   /* Ajustes → "Animaciones suaves" apagado */
+
+/* Piezas comunes */
+.esc-arriba { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; }
+.esc-redondo { flex: none; width: 44px; height: 44px; border-radius: 22px; border: 1px solid rgba(244,235,221,.45); background: rgba(10,12,22,.4);
+  color: var(--crema); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.esc-redondo svg, .esc-chip svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.esc-hueco { flex: none; width: 44px; }
+.esc-tag { min-height: 30px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; border-radius: 15px; background: rgba(10,12,22,.5);
+  border: 1px solid rgba(255,255,255,.18); font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.esc-tag .punto { width: 7px; height: 7px; }
+.esc-tarjeta { box-sizing: border-box; padding: 18px; border-radius: 28px; background: rgba(10,12,22,.6); border: 1px solid rgba(244,235,221,.2);
+  display: flex; flex-direction: column; gap: 14px; }
+.esc-empezar { width: 100%; min-height: 56px; border: 0; border-radius: 28px; background: var(--acc); color: #141826;
+  font: 600 1.05rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; }
+.esc a:focus-visible, .esc button:focus-visible, .esc input:focus-visible + span { outline: 3px solid var(--crema); outline-offset: 2px; }
+
+/* Antes de empezar (#programa/<id>) */
+.esc-antes { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: space-between; text-align: left; }
+.esc-antes .esc-arriba { padding: max(20px, env(safe-area-inset-top)) 24px 0; box-sizing: border-box; }
+.esc-cuerpo { padding: 24px 16px max(24px, env(safe-area-inset-bottom)); max-width: 520px; width: 100%; box-sizing: border-box; margin: 0 auto; }
+.esc-info { padding: 0 8px 18px; text-shadow: 0 1px 14px rgba(6,8,16,.7), 0 0 2px rgba(6,8,16,.45); }
+/* Antes de empezar: el título cae sobre la parte clara de algunas fotos (niebla, cielo); el degradado sube más */
+.esc-antes .esc-deg-abajo { height: 80%; background: linear-gradient(180deg, rgba(6,8,16,0) 0%, rgba(6,8,16,.5) 30%, rgba(6,8,16,.85) 62%); }
+.esc-info h1 { margin: 0; font: 400 2.4rem/1.05 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
+.esc-significado { margin: 10px 0 0; font-size: 1rem; line-height: 1.5; max-width: 310px; }
+.esc-chips { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.esc-chip { min-height: 30px; padding: 0 12px; display: inline-flex; align-items: center; gap: 7px; border-radius: 15px; background: rgba(10,12,22,.45);
+  border: 1px solid rgba(244,235,221,.25); font-size: .8rem; font-weight: 500; }
+.esc-chip svg { width: 14px; height: 14px; }
+.esc-chip-ritmo { border-color: var(--acc); font-weight: 600; }
+.esc-punto { width: 8px; height: 8px; border-radius: 4px; background: var(--acc); }
+.esc-por-que { margin: 0; font-size: .85rem; line-height: 1.45; color: var(--crema2); }
+.esc-grupo { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.esc-grupo legend { padding: 0; margin-bottom: 6px; font-size: .8rem; color: var(--crema2); }
+.esc-dur, .esc-opcion { position: relative; }
+.esc-dur { flex: 1; }
+.esc-dur input, .esc-opcion input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.esc-dur span { min-height: 56px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 1px solid rgba(244,235,221,.35); font-weight: 600; font-size: .85rem; cursor: pointer; }
+.esc-dur small { font-weight: 400; font-size: .8rem; opacity: .85; }
+.esc-opcion span { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 22px;
+  border: 1px solid rgba(244,235,221,.35); font-size: .85rem; cursor: pointer; }
+.esc-dur input:checked + span, .esc-opcion input:checked + span { border-color: var(--acc); background: rgba(244,235,221,.18); }
+.esc-nota { width: 100%; font-size: .8rem; color: var(--crema2); }
+
+/* Durante la sesión */
+#sesion.esc { background: #0C0F1A; color: var(--crema); }
+#sesion.esc-durante { justify-content: space-between; align-items: stretch; }
+.esc-centro { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.esc-respira { width: min(72vw, 300px, 40vh); height: auto; overflow: visible; transition: opacity .7s ease; }
+.esc-respira .r-o, .esc-respira [data-r], .esc-respira .r-hoja { transform-box: view-box; transform-origin: 140px 140px; }
+.esc-respira text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.esc.pausada .esc-respira { opacity: .5; }
+.esc-saliendo .esc-respira { opacity: 0; }
+.esc-fase { margin: 6px 0 0; min-height: 1.5em; font-size: .85rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.esc-fase.tenue { opacity: .4; transition: opacity 1s; }
+.esc-tiempo { margin: 0; color: var(--crema2); font-variant-numeric: tabular-nums; }
+.esc-controles { padding: 16px 18px; align-items: center; width: 100%; max-width: 440px; margin: 0 auto; }
+.esc-progreso { width: 100%; height: 3px; border-radius: 2px; background: rgba(244,235,221,.22); overflow: hidden; }
+.esc-progreso span { display: block; height: 100%; background: var(--acc); transform-origin: left center; transform: scaleX(0); }
+.esc-botones { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+.esc-pausa { flex: none; width: 56px; height: 56px; border-radius: 28px; border: 0; background: var(--crema); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.esc-pausa svg { width: 20px; height: 20px; fill: none; stroke: #1A1A33; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.esc-pausa .i-play { display: none; fill: #1A1A33; }
+.esc.pausada .esc-pausa .i-pausa { display: none; }
+.esc.pausada .esc-pausa .i-play { display: block; }
+.esc-boton { min-height: 48px; padding: 0 16px; border-radius: 24px; border: 1px solid rgba(244,235,221,.5); background: transparent; color: var(--crema);
+  font: 500 .9rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; }
+.esc-terminar { border-color: transparent; color: var(--crema2); text-decoration: underline; text-underline-offset: 3px; }
+.esc-terminar.confirmar { border-color: rgba(244,235,221,.5); color: var(--crema); text-decoration: none; }
+#sesion.esc .s-panel { background: rgba(10,12,22,.92); }
+
+/* Al terminar: la escena se aclara con el color del programa */
+#sesion.esc-terminado { justify-content: center; gap: 40px; }
+.esc-terminado .esc-final { opacity: .32; }
+.esc-terminado .esc-deg-abajo { opacity: .7; }
+.esc-fin { padding: 0 16px; animation: esc-aparece 1.2s ease both; }
+.esc-check { width: 56px; height: 56px; margin: 0 auto; border-radius: 28px; border: 1.5px solid var(--acc); display: grid; place-items: center; }
+.esc-check svg { width: 24px; height: 24px; fill: none; stroke: var(--crema); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.esc-frase-fin { margin: 22px auto 0; max-width: 340px; font: 400 1.85rem/1.25 var(--serif); text-wrap: balance; }
+.esc-pie { width: 100%; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; animation: esc-aparece 1.2s .4s ease both; }
+.esc-enlace { min-height: 48px; border: 0; background: none; color: var(--crema2); font: inherit; font-size: .95rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@keyframes esc-aparece { from { opacity: 0; } to { opacity: 1; } }

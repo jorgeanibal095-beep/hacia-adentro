@@ -149,6 +149,30 @@ const Fondo = (() => {
 
   const GENERADORES = { oleaje, lluvia, rosa, tono, cuencos };
 
+  // ---------- Fondo en MP3 (audio/fondo/<programa>.mp3), si existe: sustituye al fondo generado ----------
+  // Nivel: 20 dB por debajo de la voz (voz a -20 LUFS: unos 0,1 de RMS) con el deslizador "Fondo" en su punto (70).
+  // Subir el deslizador no lo pasa de ahí (nivel(): tope 1). Bucle sin empalme: los últimos segundos se funden con el principio.
+  const NIVEL_MP3 = 0.1 * Math.pow(10, -20 / 20), PICO_MP3 = 0.5, FUNDIDO_MP3 = 3;
+  async function prepararMp3(ctx, datos) {
+    const b = await ctx.decodeAudioData(datos.slice(0));
+    const n = b.length, sr = b.sampleRate, X = Math.min(Math.round(FUNDIDO_MP3 * sr), Math.floor(n / 4)), L = n - X;
+    if (L < sr) throw new Error("MP3 de fondo demasiado corto");
+    const canales = [];
+    let suma = 0, pico = 0;
+    for (let c = 0; c < b.numberOfChannels; c++) {
+      const d = b.getChannelData(c), o = new Float32Array(L);
+      o.set(d.subarray(0, L));
+      for (let i = 0; i < X; i++) { const a = (i / X) * Math.PI / 2; o[i] = d[i] * Math.sin(a) + d[L + i] * Math.cos(a); }
+      for (let i = 0; i < L; i++) { suma += o[i] * o[i]; pico = Math.max(pico, Math.abs(o[i])); }
+      canales.push(o);
+    }
+    const rms = Math.sqrt(suma / (L * canales.length)) || 1;
+    const g = Math.min(NIVEL_MP3 / rms, PICO_MP3 / (pico || 1));
+    const salida = ctx.createBuffer(canales.length, L, sr);
+    canales.forEach((o, c) => { for (let i = 0; i < L; i++) o[i] *= g; salida.copyToChannel(o, c); });
+    return salida;
+  }
+
   // Monta las capas en el contexto de audio.
   // config = {fondo, binaural: {puntos: [[segundo, Hz]...], apagar}, apagarFondo, cuencos: [segundos], total}
   // Los segundos son de la sesión. situar(origen) los coloca en el reloj de audio (origen = instante del segundo 0);
@@ -160,8 +184,9 @@ const Fondo = (() => {
     binFin.connect(binNivel).connect(destino);
     let fuentes = [], osciladores = [], golpes = [];
     const crear = (datos) => { const b = ctx.createBuffer(1, datos.length, ctx.sampleRate); b.copyToChannel(datos, 0); return b; };
-    const datos = GENERADORES[config.fondo]?.(ctx.sampleRate);
-    const buffer = datos ? crear(datos) : null;
+    const mp3 = config.bufferMp3 || null;                               // ya preparado (prepararMp3)
+    const datos = mp3 ? null : GENERADORES[config.fondo]?.(ctx.sampleRate);
+    const buffer = mp3 || (datos ? crear(datos) : null);
     const golpeBuf = config.cuencos?.length ? crear(golpeSuelto(ctx.sampleRate)) : null;
     const bin = config.binaural, total = config.total;
     const tieneBin = !!bin?.puntos?.length;
@@ -200,7 +225,8 @@ const Fondo = (() => {
         });
         if (bin.apagar) apagado(binFin.gain, bin.apagar, origen);
       }
-      if (config.apagarFondo) apagado(fondoFin.gain, config.apagarFondo, origen);
+      const apagarFondo = mp3 ? Math.max(FUNDIDO_MP3, config.apagarFondo || 0) : config.apagarFondo;   // MP3: baja en 3 s al final
+      if (apagarFondo) apagado(fondoFin.gain, apagarFondo, origen);
       if (golpeBuf) {
         // Los golpes que ya sonaron no se repiten; los pendientes se recolocan.
         golpes.forEach((x) => { if (x.cuando <= ahora) x.hecho = true; else { try { x.fuente.stop(); } catch {} x.fuente = null; } });
@@ -235,10 +261,11 @@ const Fondo = (() => {
     // Volumen de la persona: cambios suaves (unos 0,15 s), nunca de golpe.
     function nivel(cual, valor) {
       const g = (cual === "fondo" ? fondoNivel : binNivel).gain;
+      if (cual === "fondo" && mp3) valor = Math.min(valor, 1);   // el MP3 nunca a menos de 20 dB de la voz
       g.setTargetAtTime(valor, ctx.currentTime, 0.05);
     }
-    return { empezar, situar, parar, nivel, tieneFondo: !!buffer, tieneBinaural: tieneBin, _hzEn: tieneBin ? hzEn : null };
+    return { empezar, situar, parar, nivel, tieneFondo: !!buffer, fondoMp3: !!mp3, tieneBinaural: tieneBin, _hzEn: tieneBin ? hzEn : null };
   }
 
-  return { montar, PORTADORA };
+  return { montar, prepararMp3, PORTADORA };
 })();

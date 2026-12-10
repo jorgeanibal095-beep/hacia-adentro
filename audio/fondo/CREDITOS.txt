@@ -1,0 +1,14 @@
+Sonidos de fondo de cada programa (app/audio/fondo/<id>.mp3)
+
+Solo Pixabay (licencia de contenido de Pixabay) o Freesound con licencia CC0. Nunca 99Sounds.
+Si un archivo falta, la app usa el fondo que genera ella misma, sin aviso.
+Se recomienda: MP3 de 1 a 3 minutos, menos de 3 MB, sin cortes al principio ni al final.
+
+id             archivo            origen y enlace                      autor            licencia     fecha
+estres         estres.mp3         (falta)
+ansiedad       ansiedad.mp3       (falta)
+concentracion  concentracion.mp3  (falta)
+dormir         dormir.mp3         (falta)
+gratitud       gratitud.mp3       (falta)
+juntos         juntos.mp3         (falta)
+observarte     observarte.mp3     (falta)

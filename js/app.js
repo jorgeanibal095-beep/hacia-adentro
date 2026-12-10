@@ -8,6 +8,10 @@
                    ajustes: Pantallas.ajustes, voces: Pantallas.voces, modo: () => Pantallas.modo(param), programa: () => Pantallas.programa(param) }[ruta] || Pantallas.inicio;
     pantalla.innerHTML = html();
     pantalla.scrollTop = 0; window.scrollTo(0, 0);
+    // Pantalla de un programa: a pantalla completa, sin la barra de abajo (escena.js)
+    const escena = ruta === "programa" && !!pantalla.querySelector(".esc-antes");
+    document.body.classList.toggle("en-escena", escena);
+    if (escena) Escena.comprobarSonido(param);
     const activa = ["explorar", "diario"].includes(ruta) ? ruta : (["programa", "modo", "sesiones"].includes(ruta) ? "explorar" : "inicio");
     document.querySelectorAll(".pestanas a").forEach((a) =>
       a.toggleAttribute("aria-current", a.dataset.pestana === activa));
@@ -32,6 +36,21 @@
     document.getElementById("aj-tema").onchange = (e) => { guardarAjuste("tema", e.target.value); Tema.aplicar(); };
     document.getElementById("aj-tecnica").onchange = (e) => guardarAjuste("tecnica", e.target.value);
     document.getElementById("aj-anim").onchange = (e) => guardarAjuste("animaciones", e.target.checked);
+    // Voz Carmen (privada): entrar descarga sus audios a este móvil; cerrar sesión los borra. Luego se repinta Ajustes.
+    const vpEstado = document.getElementById("vp-estado"), repintar = () => window.dispatchEvent(new HashChangeEvent("hashchange"));
+    const vpForm = document.getElementById("vp-form");
+    if (vpForm) vpForm.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const boton = document.getElementById("vp-entrar"); boton.disabled = true; vpEstado.textContent = "Entrando…";
+      try {
+        await VozPrivada.entrar(document.getElementById("vp-correo").value.trim(), document.getElementById("vp-clave").value,
+          (n, total) => { vpEstado.textContent = `Descargando la voz… ${Math.round((100 * n) / total)} %`; });
+        guardarAjuste("vozGuia", VozPrivada.VOZ);
+        repintar();
+      } catch (e) { vpEstado.textContent = e.message; boton.disabled = false; }
+    };
+    const vpSalir = document.getElementById("vp-salir");
+    if (vpSalir) vpSalir.onclick = async () => { await VozPrivada.salir(); repintar(); };
     // Versión (el nombre de la copia guardada en el móvil). Tocarla 5 veces seguidas muestra la prueba con pantalla bloqueada.
     const version = document.getElementById("version-app");
     caches.keys().then((ks) => { const v = ks.find((k) => k.startsWith("ha-v")); if (v) version.textContent = `Hacia adentro · ${v.slice(3)}`; }).catch(() => {});
@@ -93,6 +112,7 @@
   }
 
   window.addEventListener("hashchange", mostrar);
+  VozPrivada.revisar();   // si el navegador borró la voz privada, se vuelve a la Voz 1
   window.addEventListener("cambio-tema", () => { if (!location.hash || location.hash === "#inicio") mostrar(); });
   Tema.iniciar();
   mostrar();
